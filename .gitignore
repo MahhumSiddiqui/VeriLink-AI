@@ -1,0 +1,41 @@
+# ---------------------------------------------------------------
+# Files Git must NEVER upload to GitHub
+# ---------------------------------------------------------------
+
+# Secrets: real keys and passwords live only in .env on each machine
+.env
+.env.*
+!.env.example
+
+# Virtual environment: packages are reinstalled from requirements.txt
+.venv/
+venv/
+
+# Python cache and test output
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local database, runtime data and logs (contain user data)
+instance/
+*.db
+*.sqlite
+*.sqlite3
+logs/
+*.log
+
+# Dataset and trained model files (downloaded or rebuilt by scripts)
+ml/data/
+ml/models/*.joblib
+
+# Screenshots and videos for LinkedIn are kept outside the repository
+media/
+
+# Editor and operating system files
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store

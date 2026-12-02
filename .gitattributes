@@ -1,0 +1,6 @@
+# Store text files with Linux (LF) line endings in the repository,
+# because the live server runs Ubuntu Linux.
+* text=auto
+
+# Shell scripts must always use LF, even on Windows, or they fail on Linux
+*.sh text eol=lf

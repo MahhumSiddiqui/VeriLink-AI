@@ -1,0 +1,33 @@
+# VeriLink AI
+
+**Verify before you click.** VeriLink AI is an AI-based fake website detection system. Paste any link and it tells you whether the link is **Safe**, **Suspicious** or **Fake**, before you open it.
+
+> **Status:** in active development as an AI Lab project. Follow the progress in the commit history.
+
+## What it does
+
+- Gives any link a 0 to 100 risk score, a verdict and plain-language reasons
+- Uses a machine learning classifier trained on 235,795 real and phishing URLs
+- Includes an AI assistant that explains results and gives safety guidance
+- Protects accounts with Argon2id password hashing and two-factor authentication
+- Offers scan history, reports, an admin panel and three themes (Dark, Light, Eye care)
+
+## Security by design
+
+VeriLink AI is built following the Secure Software Development Lifecycle (SSDLC), with a STRIDE threat model and controls mapped to the OWASP Top 10:2025 and the OWASP Top 10 for LLM Applications 2025. The server never opens the links it checks; it only analyses their text.
+
+## Tech stack
+
+Python 3.14 · Flask · SQLite · scikit-learn · Groq API · Gunicorn · Nginx · Ubuntu 26.04 LTS on Azure
+
+## Dataset
+
+UCI Machine Learning Repository: PhiUSIIL Phishing URL Dataset, licensed under CC BY 4.0. The dataset is not stored in this repository; a download script and the full citation will be added with the AI model.
+
+## Reporting a vulnerability
+
+Please report security problems privately. See [SECURITY.md](SECURITY.md).
+
+## License
+
+[MIT](LICENSE)
