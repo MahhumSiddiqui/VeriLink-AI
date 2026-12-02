@@ -1,3 +1,6 @@
-# Extra packages for development and testing (not installed on the live server).
--r requirements-ml.txt
+# Extra tools for testing and security checks (laptop and CI, never on the live server).
+# Model training needs requirements-ml.txt instead.
+-r requirements.txt
 pytest==9.2.0
+bandit==1.9.4
+pip-audit==2.10.1

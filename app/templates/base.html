@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"{% if theme != "system" %} data-theme="{{ theme }}"{% endif %}>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="VeriLink AI checks links for fake and phishing websites. Verify before you click.">
+  <title>{% block title %}Verify before you click{% endblock %} · VeriLink AI</title>
+  <link rel="icon" href="{{ url_for('static', filename='img/favicon.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="{{ url_for('static', filename='js/theme.js') }}" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-row">
+      <a class="brand" href="{{ url_for('main.index') }}" aria-label="VeriLink AI home">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M16 2 4 7v8c0 7.5 5.1 13.4 12 15 6.9-1.6 12-7.5 12-15V7L16 2Z" fill="currentColor" opacity=".18"/>
+          <path d="M16 2 4 7v8c0 7.5 5.1 13.4 12 15 6.9-1.6 12-7.5 12-15V7L16 2Z" fill="none" stroke="currentColor" stroke-width="2"/>
+          <path d="m10.5 16.2 3.8 3.8 7.4-8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>VeriLink <strong>AI</strong></span>
+      </a>
+      <div class="theme-switch" role="group" aria-label="Choose a theme">
+        <button type="button" data-theme-choice="system" aria-pressed="false" title="Follow my device">Auto</button>
+        <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+        <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
+        <button type="button" data-theme-choice="eyecare" aria-pressed="false">Eye care</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="content" class="container">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">VeriLink AI · Verify before you click · &copy; 2026</div>
+  </footer>
+</body>
+</html>

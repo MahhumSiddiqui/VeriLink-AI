@@ -1,5 +1,7 @@
 # VeriLink AI
 
+[![CI](https://github.com/MahhumSiddiqui/VeriLink-AI/actions/workflows/ci.yml/badge.svg)](https://github.com/MahhumSiddiqui/VeriLink-AI/actions/workflows/ci.yml)
+
 **Verify before you click.** VeriLink AI is an AI-based fake website detection system. Paste any link and it tells you whether the link is **Safe**, **Suspicious** or **Fake**, before you open it.
 
 > **Status:** in active development as an AI Lab project. Follow the progress in the commit history.
@@ -36,6 +38,23 @@ VeriLink AI is built following the Secure Software Development Lifecycle (SSDLC)
 ## Tech stack
 
 Python 3.14 · Flask · SQLite · scikit-learn · Groq API · Gunicorn · Nginx · Ubuntu 26.04 LTS on Azure
+
+## Run it on your computer
+
+Needs Python 3.14 and Git.
+
+```bash
+git clone https://github.com/MahhumSiddiqui/VeriLink-AI.git
+cd VeriLink-AI
+python -m venv .venv
+# Windows: .venv\Scripts\activate    Linux/macOS: source .venv/bin/activate
+python -m pip install -r requirements-dev.txt
+python -m scripts.generate_secrets   # creates ../VeriLink-secrets/.env (outside the project, values never shown)
+flask db upgrade                      # builds the database from the migration files
+flask run                             # open http://127.0.0.1:5000
+```
+
+Every pull request runs the tests, the Bandit security linter and a pip-audit vulnerability check in GitHub Actions. CodeQL code scanning, Dependabot and secret scanning are also enabled.
 
 ## Dataset
 
