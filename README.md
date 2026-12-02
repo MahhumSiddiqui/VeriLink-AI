@@ -16,6 +16,15 @@
 
 VeriLink AI is built following the Secure Software Development Lifecycle (SSDLC), with a STRIDE threat model and controls mapped to the OWASP Top 10:2025 and the OWASP Top 10 for LLM Applications 2025. The server never opens the links it checks; it only analyses their text.
 
+![VeriLink AI system architecture](docs/images/architecture.svg)
+
+## Documentation
+
+| Document | SSDLC phase | Contents |
+| --- | --- | --- |
+| [Requirements](docs/requirements.md) | 1. Requirements | 34 functional, 10 non-functional and 35 security requirements, 24 abuse cases |
+| [Design](docs/design.md) | 2. Design | Architecture, CI/CD, data flow diagrams, database design, STRIDE threat model (34 threats) |
+
 ## Tech stack
 
 Python 3.14 · Flask · SQLite · scikit-learn · Groq API · Gunicorn · Nginx · Ubuntu 26.04 LTS on Azure
