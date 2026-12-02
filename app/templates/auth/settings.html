@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% from "macros.html" import field, checkbox %}
+{% block title %}Settings{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/auth.js') }}" defer></script>{% endblock %}
+{% block content %}
+<h1>Settings</h1>
+<div class="settings-grid">
+
+  <section class="card" aria-labelledby="account-heading">
+    <h2 id="account-heading">Account</h2>
+    <dl class="details">
+      <dt>Name</dt><dd>{{ current_user.name }}</dd>
+      <dt>Email</dt><dd>{{ current_user.email }}</dd>
+      {% if current_user.is_admin %}<dt>Role</dt><dd>Admin</dd>{% endif %}
+      <dt>Two-factor</dt><dd>{{ "On" if current_user.totp_enabled else "Off" }}</dd>
+    </dl>
+  </section>
+
+  <section class="card" aria-labelledby="password-heading">
+    <h2 id="password-heading">Change password</h2>
+    <form method="post" action="{{ url_for('auth.change_password') }}" class="form">
+      {{ password_form.csrf_token }}
+      {{ field(password_form.current_password, autocomplete="current-password", maxlength=256) }}
+      {{ field(password_form.new_password, autocomplete="new-password", minlength=15, maxlength=256, data_strength="on",
+               help="At least 15 characters. Your other devices will be signed out.") }}
+      {{ password_form.submit(class_="button") }}
+    </form>
+  </section>
+
+  <section class="card" aria-labelledby="twofa-heading">
+    <h2 id="twofa-heading">Two-factor authentication</h2>
+    {% if not current_user.totp_enabled %}
+      <p class="muted">Add a 6-digit code from your phone at every sign-in, so a stolen password is not enough.</p>
+      <a class="button" href="{{ url_for('auth.two_factor_setup') }}">Turn on 2FA</a>
+    {% else %}
+      <p>2FA is <strong>on</strong>. You have <strong>{{ codes_left }}</strong> unused recovery code{{ "" if codes_left == 1 else "s" }}.</p>
+      <form method="post" action="{{ url_for('auth.recovery_codes') }}" class="form">
+        {{ codes_form.csrf_token }}
+        {{ field(codes_form.codes_password, autocomplete="current-password", maxlength=256) }}
+        {{ codes_form.submit(class_="button button-secondary") }}
+      </form>
+      {% if not current_user.is_admin %}
+        <details class="danger-zone">
+          <summary>Turn off 2FA</summary>
+          <form method="post" action="{{ url_for('auth.two_factor_disable') }}" class="form">
+            {{ disable_form.csrf_token }}
+            {{ field(disable_form.disable_password, autocomplete="current-password", maxlength=256) }}
+            {{ field(disable_form.disable_code, autocomplete="one-time-code", maxlength=20) }}
+            {{ disable_form.submit(class_="button button-danger") }}
+          </form>
+        </details>
+      {% else %}
+        <p class="muted small">2FA is required for admin accounts.</p>
+      {% endif %}
+    {% endif %}
+  </section>
+
+  <section class="card" aria-labelledby="sessions-heading">
+    <h2 id="sessions-heading">Devices</h2>
+    <p class="muted">Signed in somewhere you no longer use, or think someone else is? Sign out everywhere at once.</p>
+    <form method="post" action="{{ url_for('auth.sign_out_everywhere') }}">
+      {{ everywhere_form.csrf_token }}
+      {{ everywhere_form.submit(class_="button button-secondary") }}
+    </form>
+  </section>
+
+  {% if not current_user.is_admin %}
+  <section class="card card-danger" aria-labelledby="delete-heading">
+    <h2 id="delete-heading">Delete account</h2>
+    <p class="muted">This permanently deletes your account, scans and reports. It cannot be undone.</p>
+    <form method="post" action="{{ url_for('auth.delete_account') }}" class="form">
+      {{ delete_form.csrf_token }}
+      {{ field(delete_form.delete_password, autocomplete="current-password", maxlength=256) }}
+      {{ checkbox(delete_form.delete_confirm) }}
+      {{ delete_form.submit(class_="button button-danger") }}
+    </form>
+  </section>
+  {% endif %}
+
+</div>
+{% endblock %}

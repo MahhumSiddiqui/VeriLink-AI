@@ -1,0 +1,19 @@
+{# Shared form helpers. Extra keyword arguments become HTML attributes (autocomplete, inputmode...). #}
+{% macro field(f, help=None) -%}
+  {%- set attrs = kwargs -%}
+  {%- if help %}{% set _ = attrs.update({"aria_describedby": f.id ~ "-help"}) %}{% endif -%}
+  {%- if f.errors %}{% set _ = attrs.update({"aria_invalid": "true"}) %}{% endif -%}
+  <div class="field{% if f.errors %} has-error{% endif %}">
+    {{ f.label() }}
+    {{ f(**attrs) }}
+    {% if help %}<p class="help" id="{{ f.id }}-help">{{ help }}</p>{% endif %}
+    {% for error in f.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+  </div>
+{%- endmacro %}
+
+{% macro checkbox(f) -%}
+  <div class="field checkbox{% if f.errors %} has-error{% endif %}">
+    {{ f() }} {{ f.label() }}
+    {% for error in f.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+  </div>
+{%- endmacro %}

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "macros.html" import field %}
+{% block title %}{{ "Create account" if active == "sign_up" else "Sign in" }}{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/auth.js') }}" defer></script>{% endblock %}
+{% block content %}
+<section class="auth-card">
+  <nav class="tabs" aria-label="Sign in or create an account">
+    <a href="{{ url_for('auth.sign_in') }}" {% if active == "sign_in" %}aria-current="page"{% endif %}>Sign in</a>
+    <a href="{{ url_for('auth.sign_up') }}" {% if active == "sign_up" %}aria-current="page"{% endif %}>Create account</a>
+  </nav>
+
+  {% if active == "sign_in" %}
+    <h1>Welcome back</h1>
+    <form method="post" action="{{ url_for('auth.sign_in', next=request.args.get('next')) }}" class="form">
+      {{ form.csrf_token }}
+      {{ field(form.email, autocomplete="username", maxlength=254) }}
+      {{ field(form.password, autocomplete="current-password", maxlength=256) }}
+      <p class="form-links"><a href="{{ url_for('auth.forgot_password') }}">Forgot your password?</a></p>
+      {{ form.submit(class_="button button-wide") }}
+    </form>
+    <p class="muted small">Did not get the confirmation email? <a href="{{ url_for('auth.resend_verification') }}">Send a new link</a>.</p>
+  {% else %}
+    <h1>Create your account</h1>
+    <form method="post" action="{{ url_for('auth.sign_up') }}" class="form">
+      {{ signup_form.csrf_token }}
+      {{ field(signup_form.name, autocomplete="name", maxlength=80) }}
+      {{ field(signup_form.email, autocomplete="email", maxlength=254) }}
+      {{ field(signup_form.password, autocomplete="new-password", minlength=15, maxlength=256,
+               data_strength="on", help="At least 15 characters. A phrase of 3 or 4 random words is strong and easy to remember.") }}
+      <div class="hp" aria-hidden="true">
+        {{ signup_form.website.label() }}
+        {{ signup_form.website(tabindex="-1", autocomplete="off") }}
+      </div>
+      {{ signup_form.submit(class_="button button-wide") }}
+    </form>
+    <p class="muted small">We will email you a link to confirm your address. Your password is stored only as a one-way Argon2id hash: nobody, not even our admin, can read it.</p>
+  {% endif %}
+</section>
+{% endblock %}

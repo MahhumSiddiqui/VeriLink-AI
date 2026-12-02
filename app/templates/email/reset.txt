@@ -1,0 +1,11 @@
+Hi {{ name }},
+
+We received a request to reset your VeriLink AI password. Choose a new one here:
+
+{{ link }}
+
+The link works once and expires in 30 minutes.
+If you did not ask for this, ignore this email. Your password stays the same.
+
+VeriLink AI will never ask for your password by email.
+VeriLink AI - Verify before you click

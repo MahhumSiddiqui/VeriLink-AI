@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<section class="auth-card">
+  <h1>{{ title }}</h1>
+  <p>{{ message }}</p>
+  <p class="muted small">Not there? Check your spam folder, or <a href="{{ url_for('auth.resend_verification') }}">ask for a new confirmation link</a>.</p>
+  <a class="button" href="{{ url_for('auth.sign_in') }}">Go to sign in</a>
+</section>
+{% endblock %}

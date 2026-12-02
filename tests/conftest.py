@@ -6,6 +6,9 @@ no secrets at all.
 
 from __future__ import annotations
 
+import re
+import time
+
 import pytest
 from flask_login.utils import _create_identifier
 
@@ -49,7 +52,9 @@ def client(app):
 @pytest.fixture()
 def make_user(app):
     def _make(email="user@example.com", role="user"):
-        user = User(name="Test User", email=email, password_hash="not-a-real-hash", role=role)
+        # Admins already have 2FA here, so the admin-area tests are not redirected to 2FA setup.
+        user = User(name="Test User", email=email, password_hash="not-a-real-hash", role=role,
+                    is_verified=True, totp_enabled=(role == "admin"))
         _db.session.add(user)
         _db.session.commit()
         return user
@@ -64,3 +69,16 @@ def sign_in(app, client, user: User | str) -> None:
         session["_user_id"] = user if isinstance(user, str) else user.get_id()
         session["_fresh"] = True
         session["_id"] = identifier
+        session["_signed_in_at"] = session["_last_seen"] = time.time()  # as start_session() does
+
+
+def csrf_token(client, path: str) -> str:
+    """Open a page and read its CSRF token, exactly like a browser would."""
+    html = client.get(path).get_data(as_text=True)
+    match = re.search(r'<input[^>]*name="csrf_token"[^>]*value="([^"]+)"', html)
+    assert match, f"no CSRF token on {path}"
+    return match.group(1)
+
+
+def outbox(app) -> list:
+    return app.extensions.setdefault("verilink_outbox", [])

@@ -1,0 +1,12 @@
+Hi {{ name }},
+
+Someone (hopefully you) tried to create a new VeriLink AI account with this email address.
+You already have an account, so nothing was changed.
+
+Sign in: {{ sign_in_link }}
+Forgot your password? Reset it here: {{ reset_link }}
+
+If this was not you, you do not need to do anything.
+
+VeriLink AI will never ask for your password by email.
+VeriLink AI - Verify before you click

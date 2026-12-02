@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "macros.html" import field %}
+{% block title %}Two-factor check{% endblock %}
+{% block content %}
+<section class="auth-card">
+  <h1>Two-factor check</h1>
+  <p class="muted">Open your authenticator app and type the 6-digit code shown for VeriLink AI.
+    Lost your phone? Type one of your recovery codes instead.</p>
+  <form method="post" class="form">
+    {{ form.csrf_token }}
+    {{ field(form.code, autocomplete="one-time-code", autofocus=True, maxlength=20) }}
+    {{ form.submit(class_="button button-wide") }}
+  </form>
+  <p class="muted small"><a href="{{ url_for('auth.sign_in') }}">Start again</a></p>
+</section>
+{% endblock %}

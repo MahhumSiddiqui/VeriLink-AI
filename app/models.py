@@ -53,6 +53,7 @@ class User(UserMixin, db.Model):
     active: Mapped[bool] = mapped_column(default=True)
     totp_secret_enc: Mapped[str | None] = mapped_column(Text)        # Fernet-encrypted 2FA secret
     totp_enabled: Mapped[bool] = mapped_column(default=False)
+    totp_last_step: Mapped[int | None]                              # last 2FA code used (stops replays)
     failed_logins: Mapped[int] = mapped_column(default=0)
     locked_until: Mapped[datetime | None]
     session_token: Mapped[str] = mapped_column(String(64), unique=True, default=new_session_token)

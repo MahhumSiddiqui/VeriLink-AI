@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% from "macros.html" import field %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<section class="auth-card">
+  <h1>{{ title }}</h1>
+  <p class="muted">{{ intro }}</p>
+  <form method="post" class="form">
+    {{ form.csrf_token }}
+    {{ field(form.email, autocomplete="email", maxlength=254) }}
+    {{ form.submit(class_="button button-wide") }}
+  </form>
+  <p class="muted small"><a href="{{ url_for('auth.sign_in') }}">Back to sign in</a></p>
+</section>
+{% endblock %}

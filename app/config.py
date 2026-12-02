@@ -13,10 +13,13 @@ If a required secret is missing or too short, the app refuses to start (fail sec
 
 from __future__ import annotations
 
+import base64
+import binascii
 import os
 import secrets
 from datetime import timedelta
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from dotenv import dotenv_values
 
@@ -50,7 +53,18 @@ def load_secrets(path: Path | None = None) -> dict[str, str]:
     weak = [key for key in REQUIRED_SECRETS if len(values[key]) < MIN_SECRET_LENGTH]
     if weak:
         raise ConfigError(f"Secret(s) too short (minimum {MIN_SECRET_LENGTH} characters): {', '.join(weak)}")
+    check_fernet_key(values["FERNET_KEY"])
     return values
+
+
+def check_fernet_key(key: str) -> None:
+    """Fernet needs exactly 32 random bytes written in URL-safe base64."""
+    try:
+        valid = len(base64.urlsafe_b64decode(key.encode())) == 32
+    except (binascii.Error, ValueError):
+        valid = False
+    if not valid:
+        raise ConfigError("FERNET_KEY is not a valid key. Create one with: python -m scripts.generate_secrets")
 
 
 def database_uri(url: str) -> str:
@@ -71,6 +85,12 @@ def build_config(values: dict[str, str]) -> dict:
     if env not in ENVIRONMENTS:
         raise ConfigError(f"APP_ENV must be one of {', '.join(ENVIRONMENTS)}")
     production = env == "production"
+    base_url = values.get("APP_BASE_URL", "http://127.0.0.1:5000").strip().rstrip("/")
+    parts = urlsplit(base_url)
+    if parts.scheme not in ("http", "https") or not parts.hostname:
+        raise ConfigError("APP_BASE_URL must look like https://example.com")
+    if production and parts.scheme != "https":
+        raise ConfigError("APP_BASE_URL must use https:// in production")
     return {
         "APP_ENV": env,
         # --- secrets (never logged, never shown) ---
@@ -94,7 +114,11 @@ def build_config(values: dict[str, str]) -> dict:
         "REMEMBER_COOKIE_SECURE": production,
         "REMEMBER_COOKIE_SAMESITE": "Lax",
         "PERMANENT_SESSION_LIFETIME": timedelta(hours=12),  # absolute session limit
-        "IDLE_TIMEOUT_MINUTES": 30,                         # used from Step 6
+        "IDLE_TIMEOUT_MINUTES": 30,                         # signed out after 30 minutes without activity
+        # --- sign-in protection (SR-02, SR-03) ---
+        "MAX_FAILED_LOGINS": 5,
+        "LOCKOUT_MINUTES": 15,
+        "HIBP_ENABLED": values.get("HIBP_ENABLED", "true").lower() != "false",  # leaked-password check
         # --- CSRF (SR-11) ---
         "WTF_CSRF_TIME_LIMIT": 3600,
         "WTF_CSRF_SSL_STRICT": production,
@@ -104,6 +128,10 @@ def build_config(values: dict[str, str]) -> dict:
         # --- the live server sits behind Nginx (trust exactly one proxy) ---
         "BEHIND_PROXY": production,
         "PREFERRED_URL_SCHEME": "https" if production else "http",
+        # Links in emails are built from this fixed address, never from the request's Host header,
+        # so a forged Host header cannot turn a reset link into a link to an attacker's site.
+        "APP_BASE_URL": base_url,
+        "TRUSTED_HOSTS": [parts.hostname] if production else None,  # other Host headers get 400
         "HSTS_ENABLED": production,
         # --- optional settings used in later steps ---
         "GROQ_API_KEY": values.get("GROQ_API_KEY", ""),
@@ -119,7 +147,9 @@ def build_config(values: dict[str, str]) -> dict:
 def testing_config(database_uri: str) -> dict:
     """Settings for automated tests: random throw-away secrets, a temporary database."""
     values = {key: secrets.token_urlsafe(48) for key in REQUIRED_SECRETS}
+    values["FERNET_KEY"] = base64.urlsafe_b64encode(secrets.token_bytes(32)).decode()
     values["APP_ENV"] = "testing"
     config = build_config(values)
-    config.update(TESTING=True, SQLALCHEMY_DATABASE_URI=database_uri, RATELIMIT_ENABLED=False)
+    config.update(TESTING=True, SQLALCHEMY_DATABASE_URI=database_uri, RATELIMIT_ENABLED=False,
+                  HIBP_ENABLED=False)  # tests never call outside services
     return config
