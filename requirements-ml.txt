@@ -1,0 +1,4 @@
+# Extra packages needed only to TRAIN the model on a laptop (not installed on the live server).
+-r requirements.txt
+matplotlib==3.11.2
+pyarrow==26.0.1

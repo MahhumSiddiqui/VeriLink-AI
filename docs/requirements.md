@@ -103,7 +103,7 @@ Priority uses MoSCoW: **Must** (required for submission), **Should** (important,
 | NFR-05 | Maintainability | Code is split into modules by feature. Security-critical modules have at least 80% test coverage. |
 | NFR-06 | Portability | The app runs on Windows (development) and Ubuntu 26.04 LTS (production) with Python 3.14. |
 | NFR-07 | Resource use | The model file is at most 50 MB and the app uses at most 600 MB of memory, to fit the 1 GB server. |
-| NFR-08 | Model quality | Target on the test set: at least 95% accuracy and at most 3% false positives (real sites called fake). |
+| NFR-08 | Model quality | On the held-out test set: ROC AUC of at least 0.90, and the Fake verdict wrongly flags at most 3% of legitimate links. Measured in [model-report.md](model-report.md). Revised in Step 4: the earlier "95% accuracy" target could only be reached by learning dataset shortcuts (see the model report, section 2). |
 | NFR-09 | Privacy | Only necessary data is collected. Chat messages are not stored. Audit logs are kept for 90 days. |
 | NFR-10 | Compatibility | The site works in current versions of Chrome, Edge, Firefox and Safari. |
 

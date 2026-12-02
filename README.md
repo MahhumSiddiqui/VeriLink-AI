@@ -24,6 +24,14 @@ VeriLink AI is built following the Secure Software Development Lifecycle (SSDLC)
 | --- | --- | --- |
 | [Requirements](docs/requirements.md) | 1. Requirements | 34 functional, 10 non-functional and 35 security requirements, 24 abuse cases |
 | [Design](docs/design.md) | 2. Design | Architecture, CI/CD, data flow diagrams, database design, STRIDE threat model (34 threats) |
+| [Model report](docs/model-report.md) | 3. Implementation (AI) | Dataset bias analysis, 3-model comparison, calibration, tuned cut-offs, cross-dataset tests |
+
+## AI model at a glance
+
+- Trained on 242,303 URLs from two datasets (2020 and 2023), after removing a dataset shortcut that made a naive model look 99% accurate.
+- Logistic Regression beat Decision Tree and Random Forest in 5-fold cross-validation.
+- Calibrated risk score from 0 to 100, with Safe / Suspicious / Fake cut-offs tuned on separate data.
+- Full results: [docs/model-report.md](docs/model-report.md).
 
 ## Tech stack
 
@@ -31,7 +39,12 @@ Python 3.14 · Flask · SQLite · scikit-learn · Groq API · Gunicorn · Nginx 
 
 ## Dataset
 
-UCI Machine Learning Repository: PhiUSIIL Phishing URL Dataset, licensed under CC BY 4.0. The dataset is not stored in this repository; a download script and the full citation will be added with the AI model.
+Two public datasets, both licensed CC BY 4.0 (full citations in the [model report](docs/model-report.md)):
+
+- PhiUSIIL Phishing URL Dataset, UCI Machine Learning Repository (Prasad & Chandra, 2024)
+- Web page phishing detection dataset (Hannousse & Yahiouche, 2021)
+
+The data is not stored in this repository. `python -m ml.download_data` downloads it and verifies each file's SHA-256 fingerprint.
 
 ## Reporting a vulnerability
 

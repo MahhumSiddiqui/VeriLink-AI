@@ -1,0 +1,179 @@
+{
+  "version": "1.0.0",
+  "trained_at": "2026-12-02 09:06 UTC",
+  "algorithm": "Logistic Regression",
+  "file": "verilink_model.joblib",
+  "file_size_mb": 7.97,
+  "sha256": "ee31670b3ae139aa77905d490d79d40f9812cc8a83e47d434b3e67fbc04499d7",
+  "label_convention": "1 = phishing",
+  "features": [
+    "url_length",
+    "host_length",
+    "path_length",
+    "query_length",
+    "subdomain_levels",
+    "path_segments",
+    "query_params",
+    "host_dots",
+    "host_hyphens",
+    "path_hyphens",
+    "digit_count",
+    "digit_ratio",
+    "special_chars",
+    "host_entropy",
+    "path_entropy",
+    "suspicious_words",
+    "brand_mismatch",
+    "is_ip_host",
+    "has_at_symbol",
+    "is_punycode",
+    "is_free_hosting",
+    "is_shortener",
+    "has_port",
+    "double_slash_in_path",
+    "tld",
+    "normalized (character 3-5 grams)"
+  ],
+  "thresholds": {
+    "suspicious_from": 0.2,
+    "fake_from": 0.79
+  },
+  "hannousse_weight": 25.0,
+  "cv_sample_size": 60000,
+  "data": {
+    "raw_rows": 247225,
+    "invalid_urls": 43,
+    "conflicting_urls": 43,
+    "duplicates_removed": 4793,
+    "final_rows": 242303,
+    "final_by_source_and_label": {
+      "hannousse/legitimate": 5536,
+      "hannousse/phishing": 5298,
+      "phiusiil/legitimate": 134779,
+      "phiusiil/phishing": 96690
+    }
+  },
+  "data_revision_hannousse": "1375d450d4540205ac11781b807249c9509739cd",
+  "model_comparison_cv": {
+    "Logistic Regression": {
+      "accuracy": 0.894,
+      "precision": 0.9415,
+      "recall": 0.7977,
+      "f1": 0.8637,
+      "roc_auc": 0.9367,
+      "false_positive_rate": 0.036,
+      "f1_std": 0.0029,
+      "seconds": 227.7
+    },
+    "Decision Tree": {
+      "accuracy": 0.8443,
+      "precision": 0.8674,
+      "recall": 0.744,
+      "f1": 0.801,
+      "roc_auc": 0.8872,
+      "false_positive_rate": 0.0827,
+      "f1_std": 0.0092,
+      "seconds": 207.1
+    },
+    "Random Forest": {
+      "accuracy": 0.8872,
+      "precision": 0.9543,
+      "recall": 0.769,
+      "f1": 0.8516,
+      "roc_auc": 0.9257,
+      "false_positive_rate": 0.0268,
+      "f1_std": 0.0053,
+      "seconds": 209.4
+    }
+  },
+  "test_metrics": {
+    "overall": {
+      "accuracy": 0.9022,
+      "precision": 0.9761,
+      "recall": 0.7869,
+      "f1": 0.8714,
+      "roc_auc": 0.9445,
+      "false_positive_rate": 0.014
+    },
+    "phiusiil": {
+      "accuracy": 0.9003,
+      "precision": 0.9782,
+      "recall": 0.7788,
+      "f1": 0.8672,
+      "roc_auc": 0.9422,
+      "false_positive_rate": 0.0125
+    },
+    "hannousse": {
+      "accuracy": 0.9423,
+      "precision": 0.9456,
+      "recall": 0.9358,
+      "f1": 0.9407,
+      "roc_auc": 0.9815,
+      "false_positive_rate": 0.0514
+    }
+  },
+  "test_bands": {
+    "legitimate": {
+      "Safe": 0.8451,
+      "Suspicious": 0.1529,
+      "Fake": 0.002
+    },
+    "phishing": {
+      "Safe": 0.1147,
+      "Suspicious": 0.1906,
+      "Fake": 0.6947
+    }
+  },
+  "cross_dataset": {
+    "train phiusiil -> test hannousse": {
+      "accuracy": 0.6304,
+      "precision": 0.5705,
+      "recall": 0.9858,
+      "f1": 0.7227,
+      "roc_auc": 0.6183,
+      "false_positive_rate": 0.7094
+    },
+    "train hannousse -> test phiusiil": {
+      "accuracy": 0.846,
+      "precision": 0.9715,
+      "recall": 0.6504,
+      "f1": 0.7791,
+      "roc_auc": 0.8933,
+      "false_positive_rate": 0.0137
+    }
+  },
+  "feature_importance": {
+    "normalized": 0.09874,
+    "url_length": 0.07003,
+    "tld": 0.04035,
+    "subdomain_levels": 0.02902,
+    "path_length": 0.01301,
+    "digit_ratio": 0.00752,
+    "query_length": 0.00614,
+    "path_entropy": 0.00548,
+    "has_at_symbol": 0.00334,
+    "suspicious_words": 0.00206,
+    "path_hyphens": 0.00205,
+    "host_hyphens": 0.00204,
+    "is_free_hosting": 0.00178,
+    "brand_mismatch": 0.00176,
+    "host_dots": 0.00176,
+    "path_segments": 0.00132,
+    "host_entropy": 0.00081,
+    "is_shortener": 0.0008,
+    "is_ip_host": 0.00075,
+    "digit_count": 0.00023,
+    "is_punycode": 0.00011,
+    "double_slash_in_path": 8e-05,
+    "host_length": 6e-05,
+    "special_chars": 5e-05,
+    "query_params": 4e-05,
+    "has_port": 0.0
+  },
+  "environment": {
+    "python": "3.14.2",
+    "scikit-learn": "1.9.1",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2"
+  }
+}

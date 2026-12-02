@@ -1,0 +1,9 @@
+# VeriLink AI: packages the live website needs.
+# Exact versions are pinned so every install is identical (supply-chain security, OWASP A03).
+# Flask and the security packages are added in Step 5.
+numpy==2.5.5
+pandas==3.1.2
+scipy==1.18.1
+scikit-learn==1.9.1
+joblib==1.6.0
+tldextract==5.4.0
