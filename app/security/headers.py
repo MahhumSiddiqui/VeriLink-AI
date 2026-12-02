@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import secrets
 
-from flask import Flask, g
+from flask import Flask, g, request
 from flask_login import current_user
 
 
@@ -53,6 +53,6 @@ def init_app(app: Flask) -> None:
         headers["Cross-Origin-Resource-Policy"] = "same-origin"
         if app.config.get("HSTS_ENABLED"):
             headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"  # HTTPS only, 1 year
-        if current_user and getattr(current_user, "is_authenticated", False):
-            headers["Cache-Control"] = "no-store"            # personal pages are never cached
+        if getattr(current_user, "is_authenticated", False) or request.blueprint == "auth":
+            headers["Cache-Control"] = "no-store"            # personal and sign-in pages are never cached
         return response

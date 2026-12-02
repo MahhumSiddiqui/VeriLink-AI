@@ -1,0 +1,12 @@
+Hi {{ name }},
+
+Security notice for your VeriLink AI account:
+
+  {{ event }}
+  ({{ when }})
+
+If this was you, no action is needed.
+If it was NOT you, reset your password straight away: {{ reset_link }}
+
+VeriLink AI will never ask for your password by email.
+VeriLink AI - Verify before you click

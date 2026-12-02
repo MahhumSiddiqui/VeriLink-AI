@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% from "macros.html" import field %}
+{% block title %}Turn on two-factor authentication{% endblock %}
+{% block content %}
+<section class="auth-card wide">
+  <h1>Turn on two-factor authentication</h1>
+  <p class="muted">With 2FA, a stolen password alone is not enough to get into your account.</p>
+  <ol class="steps">
+    <li>Install an authenticator app on your phone, such as Google Authenticator, Microsoft Authenticator or Aegis.</li>
+    <li>In the app, add an account and scan this QR code.
+      <div class="qr"><img src="{{ qr }}" alt="QR code for your authenticator app" width="200" height="200"></div>
+      <p class="small muted">Cannot scan? Type this key instead: <code class="secret">{{ secret }}</code></p>
+    </li>
+    <li>Type the 6-digit code the app shows, and your password to confirm it is you.</li>
+  </ol>
+  <form method="post" class="form">
+    {{ form.csrf_token }}
+    {{ field(form.setup_code, autocomplete="one-time-code", inputmode="numeric", maxlength=10) }}
+    {{ field(form.setup_password, autocomplete="current-password", maxlength=256) }}
+    {{ form.submit(class_="button button-wide") }}
+  </form>
+</section>
+{% endblock %}

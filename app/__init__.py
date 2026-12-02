@@ -61,9 +61,10 @@ def create_app(config: dict | None = None) -> Flask:
     limiter.init_app(app)
     _init_login(app)
 
-    # 4. Security headers on every response.
-    from app.security import headers
+    # 4. Security headers on every response, and session rules (timeouts, admin 2FA) on every request.
+    from app.security import headers, sessions
     headers.init_app(app)
+    sessions.init_app(app)
 
     # 5. Pages (blueprints). Each module owns its own URLs.
     from app.admin import bp as admin_bp
@@ -92,8 +93,9 @@ def _init_login(app: Flask) -> None:
     from app.models import User
 
     login_manager.init_app(app)
-    login_manager.login_view = "auth.login"
+    login_manager.login_view = "auth.sign_in"
     login_manager.login_message = "Please sign in to continue."
+    login_manager.login_message_category = "info"
     login_manager.session_protection = "strong"  # session is dropped if the browser or IP changes
 
     @login_manager.user_loader
@@ -119,6 +121,9 @@ def _init_theme(app: Flask) -> None:
 
 
 def _register_commands(app: Flask) -> None:
+    from app.cli import create_admin
+    app.cli.add_command(create_admin)
+
     @app.cli.command("purge-audit-logs")
     def purge_audit_logs() -> None:
         """Delete audit log entries older than 90 days."""

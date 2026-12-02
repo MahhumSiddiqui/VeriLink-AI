@@ -1,7 +1,8 @@
 /*
  * VeriLink AI: theme switcher (Auto, Dark, Light, Eye care).
  * The first visit follows the device setting ("Auto"). The choice is saved in a
- * cookie, so the server can send the page in the right theme with no flash.
+ * cookie (and in the account when signed in), so the server can send the page
+ * in the right theme with no flash.
  * Plain JavaScript in a separate file: the Content Security Policy blocks inline scripts.
  */
 (function () {
@@ -27,6 +28,20 @@
     document.cookie = COOKIE + "=" + theme + "; Path=/; Max-Age=31536000; SameSite=Lax" + secure;
   }
 
+  // Signed-in users: also save the choice in the account (the page carries a CSRF token for this).
+  function saveToAccount(theme) {
+    var meta = document.querySelector('meta[name="csrf-token"]');
+    if (!meta || !window.fetch) {
+      return;
+    }
+    fetch("/auth/settings/theme", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json", "X-CSRFToken": meta.getAttribute("content") },
+      body: JSON.stringify({ theme: theme })
+    }).catch(function () { /* the cookie still keeps the choice on this device */ });
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     apply(document.documentElement.getAttribute("data-theme") || "system");
     document.querySelectorAll("[data-theme-choice]").forEach(function (button) {
@@ -37,6 +52,7 @@
         }
         apply(choice);
         save(choice);
+        saveToAccount(choice);
       });
     });
   });

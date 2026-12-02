@@ -1,0 +1,11 @@
+Hi {{ name }},
+
+Welcome to VeriLink AI. Please confirm your email address by opening this link:
+
+{{ link }}
+
+The link works once and expires in 24 hours.
+If you did not create a VeriLink AI account, you can ignore this email.
+
+VeriLink AI will never ask for your password by email.
+VeriLink AI - Verify before you click

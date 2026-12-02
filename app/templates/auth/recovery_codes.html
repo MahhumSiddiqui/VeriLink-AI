@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Your recovery codes{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/auth.js') }}" defer></script>{% endblock %}
+{% block content %}
+<section class="auth-card wide">
+  <h1>{{ "Two-factor authentication is on" if first_time else "Your new recovery codes" }}</h1>
+  <p>Save these 8 recovery codes somewhere safe, such as a password manager. Each one works <strong>once</strong>
+    if you lose your phone. <strong>They will not be shown again.</strong>{% if not first_time %} Your old codes no longer work.{% endif %}</p>
+  <ol class="codes" id="recovery-codes">
+    {% for code in codes %}<li><code>{{ code }}</code></li>{% endfor %}
+  </ol>
+  <div class="button-row">
+    <button type="button" class="button button-secondary" data-copy="recovery-codes">Copy codes</button>
+    <button type="button" class="button button-secondary" data-download="recovery-codes">Download as .txt</button>
+    <a class="button" href="{{ url_for('auth.settings') }}">I have saved them</a>
+  </div>
+</section>
+{% endblock %}

@@ -51,8 +51,11 @@ python -m venv .venv
 python -m pip install -r requirements-dev.txt
 python -m scripts.generate_secrets   # creates ../VeriLink-secrets/.env (outside the project, values never shown)
 flask db upgrade                      # builds the database from the migration files
+flask create-admin                    # optional: the only way to create an admin account
 flask run                             # open http://127.0.0.1:5000
 ```
+
+While email settings are empty on your computer, verification and reset emails are printed in the terminal instead of being sent.
 
 Every pull request runs the tests, the Bandit security linter and a pip-audit vulnerability check in GitHub Actions. CodeQL code scanning, Dependabot and secret scanning are also enabled.
 

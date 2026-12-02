@@ -7,6 +7,7 @@ Run from the project folder:   python -m pytest
 
 from __future__ import annotations
 
+import base64
 import json
 import os
 import stat
@@ -33,6 +34,7 @@ def write_env(path: Path, **values) -> Path:
 
 
 STRONG = "x" * 40
+FERNET = base64.urlsafe_b64encode(bytes(range(32))).decode()  # a valid Fernet key format for tests
 
 
 def test_refuses_to_start_without_secrets_file(tmp_path):
@@ -47,9 +49,21 @@ def test_refuses_missing_secret(tmp_path):
 
 
 def test_refuses_short_secret(tmp_path):
-    env = write_env(tmp_path / ".env", SECRET_KEY="short", PASSWORD_PEPPER=STRONG, FERNET_KEY=STRONG)
+    env = write_env(tmp_path / ".env", SECRET_KEY="short", PASSWORD_PEPPER=STRONG, FERNET_KEY=FERNET)
     with pytest.raises(ConfigError, match="too short"):
         load_secrets(env)
+
+
+def test_refuses_invalid_fernet_key(tmp_path):
+    env = write_env(tmp_path / ".env", SECRET_KEY=STRONG, PASSWORD_PEPPER=STRONG, FERNET_KEY=STRONG)
+    with pytest.raises(ConfigError, match="FERNET_KEY is not a valid key"):
+        load_secrets(env)
+
+
+def test_production_requires_https_base_url():
+    with pytest.raises(ConfigError, match="https"):
+        build_config({"SECRET_KEY": STRONG, "PASSWORD_PEPPER": STRONG, "FERNET_KEY": FERNET,
+                      "APP_ENV": "production", "APP_BASE_URL": "http://verilink.example"})
 
 
 def test_refuses_unknown_environment():
@@ -58,7 +72,7 @@ def test_refuses_unknown_environment():
 
 
 def test_secrets_are_not_copied_into_environment(tmp_path):
-    env = write_env(tmp_path / ".env", SECRET_KEY=STRONG, PASSWORD_PEPPER=STRONG, FERNET_KEY=STRONG)
+    env = write_env(tmp_path / ".env", SECRET_KEY=STRONG, PASSWORD_PEPPER=STRONG, FERNET_KEY=FERNET)
     load_secrets(env)
     assert os.environ.get("PASSWORD_PEPPER") != STRONG
 
@@ -70,8 +84,9 @@ def test_relative_sqlite_path_is_inside_the_project():
 
 
 def test_production_cookies_are_locked_down():
-    config = build_config({"SECRET_KEY": STRONG, "PASSWORD_PEPPER": STRONG, "FERNET_KEY": STRONG,
-                           "APP_ENV": "production"})
+    config = build_config({"SECRET_KEY": STRONG, "PASSWORD_PEPPER": STRONG, "FERNET_KEY": FERNET,
+                           "APP_ENV": "production", "APP_BASE_URL": "https://verilink.example"})
+    assert config["TRUSTED_HOSTS"] == ["verilink.example"]  # forged Host headers are refused
     assert config["SESSION_COOKIE_SECURE"] and config["SESSION_COOKIE_HTTPONLY"]
     assert config["SESSION_COOKIE_NAME"].startswith("__Host-")
     assert config["SESSION_COOKIE_SAMESITE"] == "Lax"
@@ -235,7 +250,7 @@ def test_rotating_session_token_signs_out_everywhere(tmp_path):
     app = make_app(tmp_path)
     with app.app_context():
         db.create_all()
-        admin = User(name="Admin", email="admin@example.com", password_hash="x", role="admin")
+        admin = User(name="Admin", email="admin@example.com", password_hash="x", role="admin", totp_enabled=True)
         db.session.add(admin)
         db.session.commit()
         old_token = admin.get_id()
