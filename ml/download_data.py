@@ -66,7 +66,9 @@ def download(item: dict) -> Path:
         raise SystemExit("Refusing a non-HTTPS download.")
     print(f"  downloading {item['name']} ...")
     request = urllib.request.Request(item["url"], headers={"User-Agent": "VeriLink-AI-dataset-downloader"})
-    with urllib.request.urlopen(request, timeout=120) as response, target.open("wb") as out:
+    # Reviewed for Bandit B310: the URLs are fixed constants in this file, the check above allows https:// only,
+    # and every file is verified against its SHA-256 below, so a file:// or tampered download cannot get through.
+    with urllib.request.urlopen(request, timeout=120) as response, target.open("wb") as out:  # nosec B310
         while chunk := response.read(1024 * 1024):
             out.write(chunk)
     actual = sha256_of(target)

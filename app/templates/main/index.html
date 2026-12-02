@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <p class="eyebrow">AI-based fake website detection</p>
+  <h1>Verify before you click</h1>
+  <p class="lead">
+    Paste any link and VeriLink AI tells you if it is Safe, Suspicious or Fake,
+    with a risk score and the reasons behind it, in plain words.
+  </p>
+  <p class="status-pill" role="status">
+    <span class="dot" aria-hidden="true"></span> Secure backend is running. Link checking opens soon.
+  </p>
+</section>
+
+<section class="cards" aria-label="What VeriLink AI does">
+  <article class="card">
+    <h2>AI link check</h2>
+    <p>A machine-learning model trained on more than 240,000 real links gives each link a calibrated risk score from 0 to 100.</p>
+  </article>
+  <article class="card">
+    <h2>Clear reasons</h2>
+    <p>Every result lists the warning signs it found, such as a brand name on the wrong domain or an IP address instead of a name.</p>
+  </article>
+  <article class="card">
+    <h2>Secure by design</h2>
+    <p>Built with a secure development life cycle, STRIDE threat modelling and the OWASP Top 10, with automatic security checks on every change.</p>
+  </article>
+</section>
+{% endblock %}
