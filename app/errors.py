@@ -44,6 +44,9 @@ def register_error_handlers(app: Flask) -> None:
         code = error.code or 500
         # Keep useful headers (for example "Allow" on 405) but never the default HTML body.
         keep = {k: v for k, v in error.get_headers() if k.lower() != "content-type"}
+        if code == 429 and request.blueprint == "scanner":
+            return _render(429, "Scan limit reached", "Guests can check 5 links per hour and signed-in users 60. "
+                           "Please wait a little, or sign in to check more links.", headers=keep)
         return _render(code if code in MESSAGES else 500, headers=keep)
 
     @app.errorhandler(Exception)

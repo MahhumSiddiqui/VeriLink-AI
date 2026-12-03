@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% from "scanner/_macros.html" import badge %}
+{% block title %}History{% endblock %}
+{% block content %}
+<h1>History</h1>
+<nav class="tabs" aria-label="History sections">
+  <a href="{{ url_for('scanner.history') }}" {% if tab == "scans" %}aria-current="page"{% endif %}>My scans</a>
+  <a href="{{ url_for('scanner.history', tab='reports') }}" {% if tab == "reports" %}aria-current="page"{% endif %}>My reports</a>
+</nav>
+
+{% if tab == "scans" %}
+  <form method="get" class="filters" role="search">
+    <div class="field">
+      <label for="q">Search links</label>
+      <input id="q" name="q" type="search" value="{{ query }}" maxlength="200" autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="verdict">Result</label>
+      <select id="verdict" name="verdict">
+        <option value="">All</option>
+        {% for value in ["safe", "suspicious", "fake"] %}
+          <option value="{{ value }}" {% if verdict == value %}selected{% endif %}>{{ value | title }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="button button-secondary">Filter</button>
+    <a class="button button-secondary" href="{{ url_for('scanner.export_csv', q=query or None, verdict=verdict or None) }}">Export CSV</a>
+  </form>
+
+  {% if page.items %}
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th scope="col">Checked</th><th scope="col">Link</th><th scope="col">Result</th><th scope="col">Risk</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+        <tbody>
+          {% for item in page.items %}
+            <tr>
+              <td class="nowrap">{{ item.created_at.strftime("%b %d, %Y %H:%M") }}</td>
+              <td><a href="{{ url_for('scanner.result', public_id=item.public_id) }}" class="scan-link"><code>{{ item.url }}</code></a></td>
+              <td>{{ badge(item.verdict) }}</td>
+              <td>{{ item.risk_score }}</td>
+              <td>
+                <form method="post" action="{{ url_for('scanner.delete_scan', public_id=item.public_id) }}" class="inline-form">
+                  {{ delete_form.csrf_token }}
+                  <button type="submit" class="link-button small" aria-label="Delete scan of {{ item.domain }}">Delete</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <nav class="pager" aria-label="Pages">
+      {% if page.has_prev %}<a href="{{ url_for('scanner.history', page=page.prev_num, q=query or None, verdict=verdict or None) }}">← Newer</a>{% endif %}
+      <span class="muted small">Page {{ page.page }} of {{ page.pages }} · {{ page.total }} scans</span>
+      {% if page.has_next %}<a href="{{ url_for('scanner.history', page=page.next_num, q=query or None, verdict=verdict or None) }}">Older →</a>{% endif %}
+    </nav>
+  {% else %}
+    <p class="muted">{{ "No scans match your search." if query or verdict else "You have not checked any links yet." }}</p>
+  {% endif %}
+{% else %}
+  {% if reports %}
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th scope="col">Reported</th><th scope="col">Link</th><th scope="col">VeriLink AI said</th><th scope="col">You suggested</th><th scope="col">Status</th></tr></thead>
+        <tbody>
+          {% for item, scan in reports %}
+            <tr>
+              <td class="nowrap">{{ item.created_at.strftime("%b %d, %Y") }}</td>
+              <td><code>{{ scan.url }}</code></td>
+              <td>{{ badge(scan.verdict) }}</td>
+              <td>{{ badge(item.suggested_label) }}</td>
+              <td><span class="status status-{{ item.status }}">{{ item.status | title }}</span></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="muted">You have not reported any results. If VeriLink AI gets one wrong, open the scan and use "Report it".</p>
+  {% endif %}
+{% endif %}
+{% endblock %}

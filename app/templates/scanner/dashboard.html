@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% from "scanner/_macros.html" import badge, scan_form %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>Hi, {{ current_user.name }}</h1>
+<section class="card scan-card" aria-label="Check a link">
+  <h2>Check a link</h2>
+  {{ scan_form(form) }}
+</section>
+
+<div class="stats" role="list">
+  <div class="stat" role="listitem"><span class="stat-number">{{ total }}</span><span class="stat-label">Links checked</span></div>
+  <div class="stat stat-safe" role="listitem"><span class="stat-number">{{ stats.safe }}</span><span class="stat-label">Safe</span></div>
+  <div class="stat stat-suspicious" role="listitem"><span class="stat-number">{{ stats.suspicious }}</span><span class="stat-label">Suspicious</span></div>
+  <div class="stat stat-fake" role="listitem"><span class="stat-number">{{ stats.fake }}</span><span class="stat-label">Fake</span></div>
+</div>
+
+<div class="dashboard-grid">
+  <section class="card" aria-labelledby="chart-heading">
+    <h2 id="chart-heading">Your results</h2>
+    {% if total %}
+      {% set top = [stats.safe, stats.suspicious, stats.fake] | max %}
+      <svg class="bars" viewBox="0 0 360 132" role="img"
+           aria-label="Safe {{ stats.safe }}, Suspicious {{ stats.suspicious }}, Fake {{ stats.fake }}">
+        {% for verdict in ["safe", "suspicious", "fake"] %}
+          {% set y = loop.index0 * 44 %}
+          <text x="0" y="{{ y + 22 }}" class="bar-label">{{ verdict | title }}</text>
+          <rect x="96" y="{{ y + 6 }}" height="24" rx="5" class="bar-track" width="220"/>
+          <rect x="96" y="{{ y + 6 }}" height="24" rx="5" class="bar bar-{{ verdict }}"
+                width="{{ (220 * stats[verdict] / top) | round(1) if top else 0 }}"/>
+          <text x="326" y="{{ y + 22 }}" class="bar-value">{{ stats[verdict] }}</text>
+        {% endfor %}
+      </svg>
+    {% else %}
+      <p class="muted">Your results will appear here after your first check.</p>
+    {% endif %}
+  </section>
+
+  <section class="card" aria-labelledby="latest-heading">
+    <h2 id="latest-heading">Latest checks</h2>
+    {% if latest %}
+      <ul class="scan-list">
+        {% for item in latest %}
+          <li>
+            <a href="{{ url_for('scanner.result', public_id=item.public_id) }}" class="scan-link"><code>{{ item.url }}</code></a>
+            {{ badge(item.verdict) }} <span class="muted small">{{ item.risk_score }}/100</span>
+          </li>
+        {% endfor %}
+      </ul>
+      <a href="{{ url_for('scanner.history') }}">See all in History</a>
+    {% else %}
+      <p class="muted">No checks yet.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

@@ -8,7 +8,8 @@ from app.main import bp
 
 @bp.get("/")
 def index():
-    return render_template("main/index.html")
+    from app.scanner.forms import ScanForm
+    return render_template("main/index.html", form=ScanForm(formdata=None))
 
 
 @bp.get("/health")

@@ -54,6 +54,7 @@ from sklearn.preprocessing import StandardScaler, TargetEncoder
 from sklearn.tree import DecisionTreeClassifier
 
 from ml.data_prep import FEATURE_NAMES, build_dataset
+from ml.features import MODEL_COLUMNS
 
 ROOT = Path(__file__).resolve().parent.parent
 MODELS_DIR = ROOT / "ml" / "models"
@@ -68,7 +69,7 @@ MAX_FALSE_POSITIVE_RATE = 0.02  # "Fake" may flag at most 2% of legitimate links
 MIN_RECALL_FOR_SUSPICIOUS = 0.95  # "Suspicious or Fake" should catch at least 95% of phishing
 
 NAVY, TEAL, CORAL, AMBER, GREY = "#0F2A4A", "#0D9488", "#E4572E", "#F59E0B", "#94A3B8"
-COLUMNS = FEATURE_NAMES + ["tld", "normalized"]
+COLUMNS = MODEL_COLUMNS  # defined once in ml/features.py, so training and the live scanner always match
 
 
 # ---------------------------------------------------------------- models

@@ -227,6 +227,17 @@ def brand_mismatch(parsed: ParsedURL) -> str | None:
     return None
 
 
+MODEL_COLUMNS = FEATURE_NAMES + ["tld", "normalized"]  # the exact columns the model was trained on
+
+
+def model_row(parsed: ParsedURL) -> dict:
+    """One input row in exactly the shape used for training (shared by ml/train.py and the live scanner)."""
+    row = model_features(parsed)
+    row["tld"] = top_level_domain(parsed)
+    row["normalized"] = parsed.normalized
+    return row
+
+
 def red_flags(parsed: ParsedURL) -> list[dict]:
     """
     Transparent warning signs used by the scanner (Step 7) alongside the ML score.
