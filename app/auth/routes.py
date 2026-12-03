@@ -41,7 +41,7 @@ PENDING_2FA_SECONDS = 300
 @limiter.limit("10 per minute; 60 per hour", methods=["POST"])
 def sign_in():
     if current_user.is_authenticated:
-        return redirect(url_for("main.index"))
+        return redirect(url_for("scanner.dashboard"))
     form = forms.SignInForm()
     if form.validate_on_submit():
         email = service.normalize_email(form.email.data)
@@ -90,7 +90,7 @@ def _finish_sign_in(user, next_page: str | None):
     db.session.commit()
     log_event("login_success", user)
     flash(f"Welcome back, {user.name}.", "success")
-    return redirect(next_page or url_for("main.index"))
+    return redirect(next_page or url_for("scanner.dashboard"))
 
 
 @bp.route("/two-factor", methods=["GET", "POST"])
@@ -135,7 +135,7 @@ def two_factor():
 @limiter.limit("10 per hour", methods=["POST"])
 def sign_up():
     if current_user.is_authenticated:
-        return redirect(url_for("main.index"))
+        return redirect(url_for("scanner.dashboard"))
     form = forms.SignUpForm()
     if form.validate_on_submit():
         if form.website.data:  # honeypot filled in: a bot. Pretend it worked, create nothing.

@@ -1,0 +1,31 @@
+{# Risk gauge and verdict badge. Colour is never the only signal: every verdict also has a word and a symbol. #}
+{% set VERDICT_LABEL = {"safe": "Safe", "suspicious": "Suspicious", "fake": "Fake"} %}
+{% set VERDICT_ICON = {"safe": "✓", "suspicious": "!", "fake": "✕"} %}
+
+{% macro badge(verdict) -%}
+  <span class="badge badge-{{ verdict }}"><span aria-hidden="true">{{ VERDICT_ICON[verdict] }}</span> {{ VERDICT_LABEL[verdict] }}</span>
+{%- endmacro %}
+
+{% macro gauge(score, verdict) -%}
+  <svg class="gauge gauge-{{ verdict }}" viewBox="0 0 200 124" role="img" aria-label="Risk score {{ score }} out of 100">
+    <path class="gauge-track" d="M20 104 A80 80 0 0 1 180 104" fill="none" stroke-width="16" stroke-linecap="round"/>
+    <path class="gauge-value" d="M20 104 A80 80 0 0 1 180 104" fill="none" stroke-width="16" stroke-linecap="round"
+          stroke-dasharray="{{ '%.1f' % (251.3 * score / 100) }} 300"/>
+    <text x="100" y="92" text-anchor="middle" class="gauge-number">{{ score }}</text>
+    <text x="100" y="118" text-anchor="middle" class="gauge-caption">risk out of 100</text>
+  </svg>
+{%- endmacro %}
+
+{% macro scan_form(form) -%}
+  <form method="post" action="{{ url_for('scanner.scan') }}" class="scan-form">
+    {{ form.csrf_token }}
+    <label for="url" class="visually-hidden">Link to check</label>
+    <div class="scan-row">
+      {{ form.url(type="text", inputmode="url", autocomplete="off", spellcheck="false", maxlength=2048,
+                  placeholder="Paste a link, e.g. https://example.com/login", aria_describedby="url-help") }}
+      {{ form.submit(class_="button") }}
+    </div>
+    {% for error in form.url.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+    <p id="url-help" class="help">VeriLink AI only reads the text of the link. It never opens the site, so checking is safe.</p>
+  </form>
+{%- endmacro %}

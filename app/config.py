@@ -133,6 +133,8 @@ def build_config(values: dict[str, str]) -> dict:
         "APP_BASE_URL": base_url,
         "TRUSTED_HOSTS": [parts.hostname] if production else None,  # other Host headers get 400
         "HSTS_ENABLED": production,
+        # --- AI model: the trained file and its model card (fingerprint, cut-offs) ---
+        "MODEL_DIR": values.get("MODEL_DIR") or str(PROJECT_ROOT / "ml" / "models"),
         # --- optional settings used in later steps ---
         "GROQ_API_KEY": values.get("GROQ_API_KEY", ""),
         "GROQ_MODEL": values.get("GROQ_MODEL", "openai/gpt-oss-120b"),

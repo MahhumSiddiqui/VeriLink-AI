@@ -250,7 +250,7 @@ def test_next_page_must_be_on_verilink(web):
     client = web.test_client()
     register(web, client)
     response = sign_in(client, next_page="https://evil.example/login")
-    assert response.headers["Location"] == "/"              # open redirect blocked (SR-12)
+    assert response.headers["Location"] == "/dashboard"     # open redirect blocked (SR-12)
     client.post("/auth/sign-out", data={"csrf_token": csrf_token(client, "/")})
     response = sign_in(client, next_page="/auth/settings")
     assert response.headers["Location"] == "/auth/settings"

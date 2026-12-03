@@ -27,6 +27,8 @@
       </a>
       <nav class="site-nav" aria-label="Account">
         {% if current_user.is_authenticated %}
+          <a href="{{ url_for('scanner.dashboard') }}">Dashboard</a>
+          <a href="{{ url_for('scanner.history') }}">History</a>
           <a href="{{ url_for('auth.settings') }}">Settings</a>
           <form method="post" action="{{ url_for('auth.sign_out') }}" class="inline-form">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">

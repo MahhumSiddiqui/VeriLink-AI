@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% from "scanner/_macros.html" import badge, gauge, scan_form %}
+{% set HEADLINE = {"safe": "This link looks safe", "suspicious": "Be careful with this link", "fake": "This link looks fake"} %}
+{% block title %}{{ HEADLINE[result.verdict] }}{% endblock %}
+{% block content %}
+<article class="result result-{{ result.verdict }}">
+  <header class="result-head">
+    {{ gauge(result.risk_score, result.verdict) }}
+    <div class="result-summary">
+      {{ badge(result.verdict) }}
+      <h1>{{ HEADLINE[result.verdict] }}</h1>
+      <p class="checked-link"><span class="muted small">Link checked</span><code>{{ result.url }}</code></p>
+      <p class="muted small">
+        Domain: <strong>{{ result.domain }}</strong> ·
+        {% if result.decided_by == "allowlist" %}On the admins' list of known safe sites
+        {% elif result.decided_by == "blocklist" %}On the admins' list of known fake sites
+        {% else %}Checked by the VeriLink AI model{% endif %}
+        {% if saved %} · {{ saved.created_at.strftime("%B %d, %Y at %H:%M") }} UTC{% endif %}
+      </p>
+    </div>
+  </header>
+
+  {% if result.verdict != "safe" %}
+  <div class="warning warning-{{ result.verdict }}" role="alert">
+    <strong>Do not enter passwords, card numbers or personal details on this site.</strong>
+  </div>
+  {% endif %}
+
+  <div class="result-grid">
+    <section class="card" aria-labelledby="why-heading">
+      <h2 id="why-heading">Why</h2>
+      <ul class="reasons">{% for reason in reasons %}<li>{{ reason }}</li>{% endfor %}</ul>
+    </section>
+    <section class="card" aria-labelledby="advice-heading">
+      <h2 id="advice-heading">What to do</h2>
+      <ul class="advice">{% for tip in advice %}<li>{{ tip }}</li>{% endfor %}</ul>
+    </section>
+  </div>
+
+  <div class="button-row">
+    <a class="button" href="{{ url_for('scanner.dashboard') if current_user.is_authenticated else url_for('main.index') }}">Check another link</a>
+    {% if saved %}<a class="button button-secondary" href="{{ url_for('scanner.history') }}">Back to history</a>{% endif %}
+  </div>
+
+  {% if saved %}
+  <div class="result-tools">
+    <details class="card">
+      <summary>Think this result is wrong? Report it</summary>
+      {% if pending_report %}
+        <p class="muted">You reported this scan as {{ pending_report.suggested_label }}. An admin will review it.</p>
+      {% else %}
+        <form method="post" action="{{ url_for('scanner.report', public_id=saved.public_id) }}" class="form">
+          {{ report_form.csrf_token }}
+          <div class="field">{{ report_form.suggested_label.label() }}{{ report_form.suggested_label() }}</div>
+          <div class="field">{{ report_form.comment.label() }}{{ report_form.comment(maxlength=500, rows=3) }}</div>
+          {{ report_form.submit(class_="button button-secondary") }}
+        </form>
+      {% endif %}
+    </details>
+    <form method="post" action="{{ url_for('scanner.delete_scan', public_id=saved.public_id) }}">
+      {{ delete_form.csrf_token }}
+      {{ delete_form.submit(class_="link-button muted small") }}
+    </form>
+  </div>
+  {% else %}
+  <p class="muted small">This check was not saved. <a href="{{ url_for('auth.sign_up') }}">Create a free account</a>
+    to keep a history of your checks and check up to 60 links an hour.</p>
+  {% endif %}
+
+  <p class="muted small disclaimer">The score comes from a machine-learning model and warning-sign rules. It is a strong hint,
+    not a guarantee: always stay careful with unexpected messages.</p>
+</article>
+{% endblock %}

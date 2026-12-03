@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "scanner/_macros.html" import scan_form %}
 {% block content %}
 <section class="hero">
   <p class="eyebrow">AI-based fake website detection</p>
@@ -7,9 +8,10 @@
     Paste any link and VeriLink AI tells you if it is Safe, Suspicious or Fake,
     with a risk score and the reasons behind it, in plain words.
   </p>
-  <p class="status-pill" role="status">
-    <span class="dot" aria-hidden="true"></span> Secure backend is running. Link checking opens soon.
-  </p>
+  <div class="hero-scan">{{ scan_form(form) }}</div>
+  {% if not current_user.is_authenticated %}
+    <p class="muted small">Guests can check 5 links an hour. <a href="{{ url_for('auth.sign_up') }}">Create a free account</a> for 60 and a saved history.</p>
+  {% endif %}
 </section>
 
 <section class="cards" aria-label="What VeriLink AI does">

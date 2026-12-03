@@ -75,7 +75,7 @@ def create_app(config: dict | None = None) -> Flask:
 
     app.register_blueprint(main_bp)
     app.register_blueprint(auth_bp, url_prefix="/auth")
-    app.register_blueprint(scanner_bp, url_prefix="/scan")
+    app.register_blueprint(scanner_bp)  # /scan, /dashboard, /history
     app.register_blueprint(assistant_bp, url_prefix="/assistant")
     app.register_blueprint(admin_bp, url_prefix="/admin")
 
