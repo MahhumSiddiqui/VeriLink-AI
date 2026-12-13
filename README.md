@@ -37,7 +37,7 @@ VeriLink AI is built following the Secure Software Development Lifecycle (SSDLC)
 
 ## Tech stack
 
-Python 3.14 · Flask · SQLite · scikit-learn · Groq API · Gunicorn · Nginx · Ubuntu 26.04 LTS on Azure
+Python 3.14 · Flask · SQLite · scikit-learn · Cloudflare Workers AI · Gunicorn · Nginx · Ubuntu 26.04 LTS on Azure
 
 ## Run it on your computer
 

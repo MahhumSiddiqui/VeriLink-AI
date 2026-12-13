@@ -60,7 +60,7 @@ flowchart LR
     USER["User"] <-->|"credentials, URLs, questions · results, answers"| SYS
     ADMINU["Admin"] <-->|"admin actions · stats, logs"| SYS
     GH["GitHub CI/CD"] -->|"approved deployment"| SYS
-    SYS <-->|"redacted question · answer"| GROQ["Groq API"]
+    SYS <-->|"redacted question · answer"| LLM["Cloudflare Workers AI"]
     SYS -->|"verification, reset, alert emails"| BREVO["Brevo email"]
     SYS <-->|"hash prefix · matching endings"| HIBP["Have I Been Pwned"]
 ```
@@ -74,7 +74,7 @@ A data store drawn with a double left line is the same store drawn again, so lin
 | Trust boundary | What crosses it | Main controls |
 | --- | --- | --- |
 | TB1 Internet to server | Every request from a browser | Firewalls, HTTPS, Nginx limits, CSRF, validation, rate limits |
-| TB2 Server to third parties | Questions to Groq, emails to Brevo, hash prefixes to HIBP | HTTPS/TLS, PII redaction, only the minimum data sent |
+| TB2 Server to third parties | Questions to the AI model API (Cloudflare Workers AI, zero data retention), emails to Brevo, hash prefixes to HIBP | HTTPS/TLS, PII redaction, only the minimum data sent |
 | TB3 OS file permissions | Reading the secrets file | File outside the code folder, `chmod 600`, read once at start |
 | TB4 Admin zone | Admin actions | Role check on every admin route, mandatory 2FA, audit logging |
 
@@ -247,7 +247,7 @@ Each threat gets a risk rating from **likelihood × impact**, before controls (i
 | T-27 | D5 Model file | T | Model file replaced with a tampered one | Medium | SR-24 | Low |
 | T-28 | D7 Secrets file | I | Secrets read by other accounts, tools or AI assistants, or committed to Git | High | SR-19, GitHub push protection | Low |
 | T-29 | Browser to server flow | I, T | Traffic sniffed or changed in transit | High | SR-20 (HTTPS, HSTS) | Low |
-| T-30 | Server to Groq flow | I | Personal data sent to a third party | Medium | SR-27, Privacy Policy | Low |
+| T-30 | Server to AI model API flow | I | Personal data sent to a third party | Medium | SR-27, Privacy Policy | Low |
 | T-31 | Server (SSH) | S, E | SSH brute force or root takeover | High | SR-35 | Low |
 | T-32 | CI/CD flow | T, E | Malicious pull request or action reaches production | High | SR-33, SR-34 | Low |
 | T-33 | Dependencies | T | Vulnerable or malicious package | High | SR-32 | **Medium** |
@@ -281,7 +281,7 @@ The app uses the Flask **application factory** pattern (one function builds the 
 | `app/main/` | Home, Privacy and Terms, error page | FR-01, FR-34, SR-22 |
 | `app/auth/` | Sign-up, verification, sign-in, 2FA, reset, sessions, settings | FR-10 to FR-18 |
 | `app/scanner/` | Validation, list check, prediction, results, history, CSV, reports | FR-01 to FR-09, FR-19 to FR-22 |
-| `app/assistant/` | Chat, PII redaction, retrieval, Groq client, quotas, fallback | FR-23 to FR-27 |
+| `app/assistant/` | Chat, PII redaction, retrieval, AI model client (Cloudflare Workers AI, Groq optional), quotas, fallback | FR-23 to FR-27 |
 | `app/admin/` | Admin dashboard, users, scans and reports, lists, audit logs | FR-28 to FR-33 |
 | `app/security/` | Password hashing, tokens, role decorator, audit logger, validators | SR-01 to SR-23 |
 | `ml/features.py` | Feature extraction, shared by training and the live app | FR-04 |

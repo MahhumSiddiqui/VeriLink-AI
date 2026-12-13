@@ -76,7 +76,7 @@ def create_app(config: dict | None = None) -> Flask:
     app.register_blueprint(main_bp)
     app.register_blueprint(auth_bp, url_prefix="/auth")
     app.register_blueprint(scanner_bp)  # /scan, /dashboard, /history
-    app.register_blueprint(assistant_bp, url_prefix="/assistant")
+    app.register_blueprint(assistant_bp)  # /assistant/chat
     app.register_blueprint(admin_bp, url_prefix="/admin")
 
     # 6. Safe error pages, theme for templates, command-line tools.

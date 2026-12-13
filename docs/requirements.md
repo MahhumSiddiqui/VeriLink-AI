@@ -75,7 +75,7 @@ Priority uses MoSCoW: **Must** (required for submission), **Should** (important,
 | FR-23 | The system shall give signed-in users a chat assistant that explains results, gives safety guidance and helps with the website, and politely refuses other topics. | Must |
 | FR-24 | The system shall provide an "Explain this result" button on each result that asks the assistant to explain it. | Must |
 | FR-25 | When a message contains a link, the system shall scan it with the ML model and give that verdict to the assistant. The assistant shall never decide a verdict itself. | Must |
-| FR-26 | The system shall limit the assistant to 20 messages per user per day, 800 per site per day, and 1,000 characters per message. | Must |
+| FR-26 | The system shall limit the assistant to 20 messages per user per day, a site-wide daily budget kept below the AI provider's free limit (80 with Cloudflare Workers AI, 800 with Groq), and 1,000 characters per message. | Must |
 | FR-27 | If the language model service is unavailable, the system shall answer from its own knowledge base instead. | Should |
 
 ### 3.5 Administration
@@ -231,7 +231,7 @@ In Step 11, each requirement will be linked to the code that implements it and t
 
 ## 8. Assumptions and constraints
 
-- Free service limits: about 1,000 assistant requests per day (Groq), 300 emails per day (Brevo), and a server with about 1 GB of memory (Azure for Students).
+- Free service limits: about 80 to 100 assistant messages per day (Cloudflare Workers AI free allowance of 10,000 neurons a day), 300 emails per day (Brevo), and a server with about 1 GB of memory (Azure for Students).
 - The model analyses URL text only, so results are guidance, not a guarantee.
 - The Azure for Students subscription must be renewed each year while studying.
 - Development uses at most about 1.5 GB of new space, all on the D: drive.
