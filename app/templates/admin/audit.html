@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% from "admin/_macros.html" import pager %}
+{% block title %}Audit log · Admin{% endblock %}
+{% block content %}
+<h1>Admin</h1>
+{% include "admin/_nav.html" %}
+<h2 class="section-title">Audit log</h2>
+<p class="help">Security events: sign-ins, failures, lockouts, password and 2FA changes, and admin actions.
+  Passwords, codes and tokens are never recorded. Entries are kept for 90 days.</p>
+
+<form method="get" class="filters" role="search">
+  <div class="field">
+    <label for="user">User email</label>
+    <input id="user" name="user" type="search" value="{{ user_query }}" maxlength="100" autocomplete="off">
+  </div>
+  <div class="field">
+    <label for="action">Event</label>
+    <select id="action" name="action">
+      <option value="">All events</option>
+      {% for value in actions %}<option value="{{ value }}" {% if action == value %}selected{% endif %}>{{ value }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="field">
+    <label for="from">From</label>
+    <input id="from" name="from" type="date" value="{{ day_from.isoformat() if day_from else '' }}">
+  </div>
+  <div class="field">
+    <label for="to">To</label>
+    <input id="to" name="to" type="date" value="{{ day_to.isoformat() if day_to else '' }}">
+  </div>
+  <button type="submit" class="button button-secondary">Filter</button>
+</form>
+{% if bad_date %}<p class="flash flash-error" role="alert">Dates must look like 2026-12-31. The wrong date was ignored.</p>{% endif %}
+
+{% if page.items %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th scope="col">Time (UTC)</th><th scope="col">User</th><th scope="col">Event</th><th scope="col">IP address</th><th scope="col">Details</th></tr></thead>
+      <tbody>
+        {% for entry in page.items %}
+          <tr>
+            <td class="nowrap">{{ entry.created_at.strftime("%b %d, %Y %H:%M:%S") }}</td>
+            <td class="break">{{ emails.get(entry.user_id, "–") }}</td>
+            <td><code>{{ entry.action }}</code></td>
+            <td>{{ entry.ip_address or "–" }}</td>
+            <td class="break small">{{ details(entry.details) }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {{ pager(page, "admin.audit", filters) }}
+{% else %}
+  <p class="muted">No events match these filters.</p>
+{% endif %}
+{% endblock %}

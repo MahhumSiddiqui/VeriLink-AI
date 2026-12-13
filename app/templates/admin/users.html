@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% from "admin/_macros.html" import user_status, pager %}
+{% block title %}Users · Admin{% endblock %}
+{% block content %}
+<h1>Admin</h1>
+{% include "admin/_nav.html" %}
+<h2 class="section-title">Users</h2>
+
+<form method="get" class="filters" role="search">
+  <div class="field">
+    <label for="q">Name or email</label>
+    <input id="q" name="q" type="search" value="{{ query }}" maxlength="100" autocomplete="off">
+  </div>
+  <div class="field">
+    <label for="status">Show</label>
+    <select id="status" name="status">
+      {% for value, label in [("", "Everyone"), ("active", "Active"), ("inactive", "Deactivated"), ("locked", "Locked"), ("admins", "Admins")] %}
+        <option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <button type="submit" class="button button-secondary">Search</button>
+</form>
+
+{% if page.items %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Role</th><th scope="col">Status</th>
+        <th scope="col">2FA</th><th scope="col">Scans</th><th scope="col">Joined</th></tr></thead>
+      <tbody>
+        {% for user in page.items %}
+          <tr>
+            <td><a href="{{ url_for('admin.user_detail', public_id=user.public_id) }}">{{ user.name }}</a></td>
+            <td class="break">{{ user.email }}</td>
+            <td>{{ "Admin" if user.is_admin else "User" }}</td>
+            <td>{{ user_status(user, now) }}</td>
+            <td>{{ "On" if user.totp_enabled else "Off" }}</td>
+            <td>{{ scan_counts.get(user.id, 0) }}</td>
+            <td class="nowrap">{{ user.created_at.strftime("%b %d, %Y") }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {{ pager(page, "admin.users", {"q": query or None, "status": status or None}) }}
+{% else %}
+  <p class="muted">No accounts match this search.</p>
+{% endif %}
+{% endblock %}

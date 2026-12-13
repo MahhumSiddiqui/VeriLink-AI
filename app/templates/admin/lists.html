@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% from "macros.html" import field %}
+{% block title %}Allow/block lists · Admin{% endblock %}
+{% block content %}
+<h1>Admin</h1>
+{% include "admin/_nav.html" %}
+<h2 class="section-title">Allow/block lists</h2>
+<p class="help">The lists are checked before the model. The most specific match wins: a blocked
+  <code>login.example.com</code> stays blocked even if <code>example.com</code> is allowed.</p>
+
+<section class="card spaced" aria-labelledby="add-heading">
+  <h3 id="add-heading">Add a site</h3>
+  <form method="post" action="{{ url_for('admin.add_to_list') }}" class="form list-form" novalidate>
+    {{ form.csrf_token }}
+    {{ field(form.domain, help="A domain such as example.com, or a link: only the website name is kept.",
+             autocomplete="off", spellcheck="false", maxlength=255) }}
+    {{ field(form.list_type) }}
+    {{ field(form.reason, help="Required. For example: confirmed phishing reported by a bank.", maxlength=300) }}
+    <div>{{ form.submit(class_="button") }}</div>
+  </form>
+</section>
+
+<form method="get" class="filters" role="search">
+  <div class="field">
+    <label for="q">Search sites</label>
+    <input id="q" name="q" type="search" value="{{ query }}" maxlength="100" autocomplete="off">
+  </div>
+  <div class="field">
+    <label for="type">List</label>
+    <select id="type" name="type">
+      {% for value, label in [("", "Both lists"), ("block", "Blocklist"), ("allow", "Allowlist")] %}
+        <option value="{{ value }}" {% if list_type == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <button type="submit" class="button button-secondary">Filter</button>
+</form>
+
+{% if rows %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th scope="col">Site</th><th scope="col">List</th><th scope="col">Reason</th><th scope="col">Added by</th>
+        <th scope="col">Added</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+      <tbody>
+        {% for entry, admin in rows %}
+          <tr>
+            <td><code>{{ entry.domain }}</code></td>
+            <td>{% if entry.list_type == "block" %}<span class="badge badge-fake"><span aria-hidden="true">✕</span> Blocked</span>
+                {% else %}<span class="badge badge-safe"><span aria-hidden="true">✓</span> Allowed</span>{% endif %}</td>
+            <td class="break small">{{ entry.reason }}</td>
+            <td class="nowrap small">{{ admin.email if admin else "–" }}</td>
+            <td class="nowrap">{{ entry.created_at.strftime("%b %d, %Y") }}</td>
+            <td>
+              <form method="post" action="{{ url_for('admin.remove_from_list', entry_id=entry.id) }}" class="inline-form">
+                {{ action_form.csrf_token }}
+                <button type="submit" class="link-button small" aria-label="Remove {{ entry.domain }} from the {{ entry.list_type }}list">Remove</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if more %}<p class="muted small">Showing the newest 500. Use the search to find others.</p>{% endif %}
+{% else %}
+  <p class="muted">{{ "No sites match this search." if query or list_type else "Both lists are empty." }}</p>
+{% endif %}
+{% endblock %}

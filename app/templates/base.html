@@ -31,6 +31,7 @@
           <a href="{{ url_for('scanner.dashboard') }}">Dashboard</a>
           <a href="{{ url_for('scanner.history') }}">History</a>
           <a href="{{ url_for('auth.settings') }}">Settings</a>
+          {% if current_user.is_admin %}<a href="{{ url_for('admin.dashboard') }}">Admin</a>{% endif %}
           <form method="post" action="{{ url_for('auth.sign_out') }}" class="inline-form">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <button type="submit" class="link-button">Sign out</button>

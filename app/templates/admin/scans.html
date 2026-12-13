@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% from "admin/_macros.html" import pager %}
+{% from "scanner/_macros.html" import badge %}
+{% block title %}Scans & reports · Admin{% endblock %}
+{% block content %}
+<h1>Admin</h1>
+{% include "admin/_nav.html" %}
+<h2 class="section-title">Scans &amp; reports</h2>
+<nav class="tabs" aria-label="Scans and reports">
+  <a href="{{ url_for('admin.scans') }}" {% if tab == "scans" %}aria-current="page"{% endif %}>All scans</a>
+  <a href="{{ url_for('admin.scans', tab='reports') }}" {% if tab == "reports" %}aria-current="page"{% endif %}>Reports</a>
+</nav>
+
+{% if tab == "scans" %}
+  <form method="get" class="filters" role="search">
+    <div class="field">
+      <label for="q">Link or domain</label>
+      <input id="q" name="q" type="search" value="{{ query }}" maxlength="200" autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="verdict">Result</label>
+      <select id="verdict" name="verdict">
+        <option value="">All</option>
+        {% for value in ["safe", "suspicious", "fake"] %}
+          <option value="{{ value }}" {% if verdict == value %}selected{% endif %}>{{ value | title }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="button button-secondary">Filter</button>
+  </form>
+
+  {% if page.items %}
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th scope="col">Checked</th><th scope="col">User</th><th scope="col">Link</th><th scope="col">Result</th>
+          <th scope="col">Risk</th><th scope="col">Decided by</th></tr></thead>
+        <tbody>
+          {% for item in page.items %}
+            <tr>
+              <td class="nowrap">{{ item.created_at.strftime("%b %d, %Y %H:%M") }}</td>
+              <td class="nowrap small">{% if item.user %}<a href="{{ url_for('admin.user_detail', public_id=item.user.public_id) }}">{{ item.user.email }}</a>{% else %}–{% endif %}</td>
+              <td><code>{{ item.url }}</code></td>
+              <td>{{ badge(item.verdict) }}</td>
+              <td>{{ item.risk_score }}</td>
+              <td>{{ item.decided_by | title }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {{ pager(page, "admin.scans", {"q": query or None, "verdict": verdict or None}) }}
+  {% else %}
+    <p class="muted">{{ "No scans match this search." if query or verdict else "No saved scans yet." }}</p>
+  {% endif %}
+
+{% else %}
+  <div class="toolbar">
+    <nav class="chips" aria-label="Report status">
+      {% for value, label in [("pending", "Waiting"), ("approved", "Approved"), ("rejected", "Rejected"), ("all", "All")] %}
+        <a href="{{ url_for('admin.scans', tab='reports', status=value) }}" {% if status == value %}aria-current="page"{% endif %}>{{ label }}</a>
+      {% endfor %}
+    </nav>
+    <a class="button button-secondary button-small" href="{{ url_for('admin.export_reports') }}">Download approved reports (CSV)</a>
+  </div>
+  <p class="help">Approved reports are the only user feedback used for retraining, so fake reports cannot poison the model.
+    "Add to a list" uses the exact website name from the link, never the whole parent domain.</p>
+
+  {% if rows %}
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th scope="col">Reported</th><th scope="col">By</th><th scope="col">Link</th><th scope="col">VeriLink AI said</th>
+          <th scope="col">User suggests</th><th scope="col">Comment</th><th scope="col">Decision</th></tr></thead>
+        <tbody>
+          {% for report, scan, author in rows %}
+            <tr>
+              <td class="nowrap">{{ report.created_at.strftime("%b %d, %Y") }}</td>
+              <td class="nowrap small"><a href="{{ url_for('admin.user_detail', public_id=author.public_id) }}">{{ author.email }}</a></td>
+              <td><code>{{ scan.url }}</code></td>
+              <td>{{ badge(scan.verdict) }} <span class="muted small">{{ scan.risk_score }}</span></td>
+              <td>{{ badge(report.suggested_label) }}</td>
+              <td class="break small">{{ report.comment or "–" }}</td>
+              <td>
+                {% if report.status == "pending" %}
+                  <form method="post" action="{{ url_for('admin.review_report', public_id=report.public_id) }}" class="review-form">
+                    {{ review_form.csrf_token }}
+                    <label for="list-{{ report.public_id }}" class="small">When approving, also</label>
+                    <select id="list-{{ report.public_id }}" name="list_action">
+                      <option value="none">leave the lists unchanged</option>
+                      <option value="block" {% if report.suggested_label == "fake" %}selected{% endif %}>add the site to the blocklist</option>
+                      <option value="allow" {% if report.suggested_label == "safe" %}selected{% endif %}>add the site to the allowlist</option>
+                    </select>
+                    <span class="button-row tight">
+                      <button type="submit" name="approve" value="Approve" class="button button-small">Approve</button>
+                      <button type="submit" name="reject" value="Reject" class="button button-secondary button-small">Reject</button>
+                    </span>
+                  </form>
+                {% else %}
+                  <span class="status status-{{ report.status }}">{{ report.status | title }}</span>
+                  {% if report.reviewed_at %}<span class="muted small nowrap">{{ report.reviewed_at.strftime("%b %d, %Y") }}</span>{% endif %}
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if more %}<p class="muted small">Showing the first 200. Review these to see more.</p>{% endif %}
+  {% else %}
+    <p class="muted">{{ "No reports are waiting for review." if status == "pending" else "No reports here." }}</p>
+  {% endif %}
+{% endif %}
+{% endblock %}
