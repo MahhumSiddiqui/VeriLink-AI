@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% from "admin/_macros.html" import pct, metric %}
+{% block title %}Admin dashboard{% endblock %}
+{% block content %}
+<h1>Admin</h1>
+{% include "admin/_nav.html" %}
+
+<h2 class="section-title">Site</h2>
+<div class="stats" role="list">
+  <div class="stat" role="listitem"><span class="stat-number">{{ stats.users }}</span><span class="stat-label">Accounts ({{ stats.active_users }} active)</span></div>
+  <div class="stat" role="listitem"><span class="stat-number">{{ stats.new_users }}</span><span class="stat-label">New in the last 7 days</span></div>
+  <div class="stat" role="listitem"><span class="stat-number">{{ stats.scans }}</span><span class="stat-label">Saved scans ({{ stats.scans_week }} this week)</span></div>
+  <a class="stat stat-link{% if stats.pending_reports %} stat-suspicious{% endif %}" role="listitem" href="{{ url_for('admin.scans', tab='reports') }}">
+    <span class="stat-number">{{ stats.pending_reports }}</span><span class="stat-label">Reports waiting for review</span></a>
+  <div class="stat" role="listitem"><span class="stat-number">{{ stats.locked_users }}</span><span class="stat-label">Locked accounts</span></div>
+  <div class="stat" role="listitem"><span class="stat-number">{{ stats.blocklist }} / {{ stats.allowlist }}</span><span class="stat-label">Blocked / allowed sites</span></div>
+</div>
+
+<div class="dashboard-grid">
+  <section class="card" aria-labelledby="days-heading">
+    <h3 id="days-heading">Scans in the last 14 days</h3>
+    {% set top = days | map(attribute="count") | max %}
+    <svg class="columns" viewBox="0 0 420 140" role="img"
+         aria-label="Saved scans per day. {% for d in days %}{{ d.day.strftime('%b %d') }}: {{ d.count }}{{ '; ' if not loop.last }}{% endfor %}">
+      {% for d in days %}
+        {% set h = (90 * d.count / top) if top else 0 %}
+        <rect x="{{ loop.index0 * 30 + 4 }}" y="{{ (110 - h) | round(1) }}" width="22" height="{{ h | round(1) }}" rx="3" class="column"/>
+        {% if d.count %}<text x="{{ loop.index0 * 30 + 15 }}" y="{{ (104 - h) | round(1) }}" text-anchor="middle" class="column-value">{{ d.count }}</text>{% endif %}
+        {% if loop.index0 % 2 == 0 or loop.last %}<text x="{{ loop.index0 * 30 + 15 }}" y="130" text-anchor="middle" class="column-label">{{ d.day.strftime('%d') }}</text>{% endif %}
+      {% endfor %}
+      <line x1="0" y1="110.5" x2="420" y2="110.5" class="axis"/>
+    </svg>
+    <p class="help">Numbers under the bars are days of the month (UTC). Guests' scans are not saved, so they are not counted.</p>
+  </section>
+
+  <section class="card" aria-labelledby="verdicts-heading">
+    <h3 id="verdicts-heading">Results of saved scans</h3>
+    {% set vtop = [stats.verdicts.safe, stats.verdicts.suspicious, stats.verdicts.fake] | max %}
+    <svg class="bars" viewBox="0 0 360 132" role="img"
+         aria-label="Safe {{ stats.verdicts.safe }}, Suspicious {{ stats.verdicts.suspicious }}, Fake {{ stats.verdicts.fake }}">
+      {% for verdict in ["safe", "suspicious", "fake"] %}
+        {% set y = loop.index0 * 44 %}
+        <text x="0" y="{{ y + 22 }}" class="bar-label">{{ verdict | title }}</text>
+        <rect x="96" y="{{ y + 6 }}" height="24" rx="5" class="bar-track" width="220"/>
+        <rect x="96" y="{{ y + 6 }}" height="24" rx="5" class="bar bar-{{ verdict }}"
+              width="{{ (220 * stats.verdicts[verdict] / vtop) | round(1) if vtop else 0 }}"/>
+        <text x="326" y="{{ y + 22 }}" class="bar-value">{{ stats.verdicts[verdict] }}</text>
+      {% endfor %}
+    </svg>
+    <p class="help">Decided by the model: {{ stats.deciders.model }} · by the allowlist: {{ stats.deciders.allowlist }} · by the blocklist: {{ stats.deciders.blocklist }}</p>
+  </section>
+</div>
+
+<h2 class="section-title">Model performance</h2>
+{% if model %}
+  <div class="dashboard-grid model-grid">
+    <section class="card" aria-labelledby="model-heading">
+      <h3 id="model-heading">Active model</h3>
+      <dl class="details">
+        <dt>Version</dt><dd>{{ model.version }}</dd>
+        <dt>Algorithm</dt><dd>{{ model.algorithm }}</dd>
+        <dt>Trained</dt><dd>{{ model.trained_at or "unknown" }}</dd>
+        {% if model.rows is number %}<dt>Training data</dt><dd>{{ "{:,}".format(model.rows) }} links</dd>{% endif %}
+        <dt>Fingerprint</dt><dd><code>{{ model.sha256 }}…</code> (SHA-256, checked before the model is loaded)</dd>
+        {% if model.suspicious_from is not none and model.fake_from is not none %}
+          <dt>Verdicts</dt><dd>Safe below {{ model.suspicious_from }}, Suspicious {{ model.suspicious_from }}–{{ model.fake_from - 1 }}, Fake {{ model.fake_from }} and above</dd>
+        {% endif %}
+      </dl>
+    </section>
+
+    <section class="card" aria-labelledby="metrics-heading">
+      <h3 id="metrics-heading">Test results</h3>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th scope="col">Measure</th><th scope="col">All test links</th>
+            {% for name in model.by_dataset %}<th scope="col">{{ name | title }}</th>{% endfor %}</tr></thead>
+          <tbody>
+            {% for key, label in model.metric_names.items() if model.overall[key] is number %}
+              <tr><th scope="row">{{ label }}</th><td>{{ metric(key, model.overall[key]) }}</td>
+                {% for name, values in model.by_dataset.items() %}<td>{{ metric(key, values.get(key)) }}</td>{% endfor %}</tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <p class="help">Measured on links the model never saw during training (held-out test set).</p>
+    </section>
+
+    {% if model.matrix %}
+      <section class="card" aria-labelledby="matrix-heading">
+        <h3 id="matrix-heading">Confusion matrix</h3>
+        <div class="table-wrap">
+          <table class="table matrix">
+            <thead><tr><th scope="col">Real site</th><th scope="col">Model said phishing</th><th scope="col">Model said legitimate</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Phishing</th><td class="good">{{ pct(model.matrix.caught) }} caught</td><td class="bad">{{ pct(model.matrix.missed) }} missed</td></tr>
+              <tr><th scope="row">Legitimate</th><td class="bad">{{ pct(model.matrix.false_alarm) }} false alarms</td><td class="good">{{ pct(model.matrix.passed) }} correct</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="help">Share of each kind of real site in the test set, at the 50% cut-off. False alarms matter most: they make people stop trusting the tool.</p>
+      </section>
+    {% endif %}
+
+    {% if model.bands %}
+      <section class="card" aria-labelledby="bands-heading">
+        <h3 id="bands-heading">How test links fall into the three verdicts</h3>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th scope="col">Real site</th><th scope="col">Safe</th><th scope="col">Suspicious</th><th scope="col">Fake</th></tr></thead>
+            <tbody>
+              {% for real, shares in model.bands.items() if shares is mapping %}
+                <tr><th scope="row">{{ real | title }}</th>
+                  {% for band in ["Safe", "Suspicious", "Fake"] %}<td>{{ pct(shares.get(band)) }}</td>{% endfor %}</tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    {% endif %}
+  </div>
+{% else %}
+  <p class="muted">No model card was found in the model folder, so there are no model results to show.</p>
+{% endif %}
+
+<section class="card spaced" aria-labelledby="versions-heading">
+  <h3 id="versions-heading">Model versions</h3>
+  {% if versions %}
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th scope="col">Version</th><th scope="col">Algorithm</th><th scope="col">Trained</th><th scope="col">F1</th><th scope="col">Fingerprint</th><th scope="col">Status</th></tr></thead>
+        <tbody>
+          {% for v in versions %}
+            <tr><td>{{ v.version }}</td><td>{{ v.algorithm }}</td>
+              <td class="nowrap">{{ v.trained_at.strftime("%b %d, %Y") if v.trained_at else "unknown" }}</td>
+              <td>{{ pct(v.f1) }}</td><td><code>{{ v.sha256 }}…</code></td>
+              <td>{% if v.active %}<span class="status status-approved">In use</span>{% else %}<span class="muted">Retired</span>{% endif %}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="muted">No model has been loaded yet. A version is recorded the first time the scanner loads the model.</p>
+  {% endif %}
+</section>
+
+<h2 class="section-title">Assistant usage</h2>
+<div class="stats" role="list">
+  <div class="stat" role="listitem"><span class="stat-number">{{ usage.today }} / {{ usage.site_limit }}</span><span class="stat-label">AI answers today (site budget)</span></div>
+  <div class="stat" role="listitem"><span class="stat-number">{{ usage.users_today }}</span><span class="stat-label">People who used it today ({{ usage.user_limit }} each per day)</span></div>
+  <div class="stat{% if usage.blocked_today %} stat-suspicious{% endif %}" role="listitem"><span class="stat-number">{{ usage.blocked_today }}</span><span class="stat-label">Prompt-injection attempts blocked today</span></div>
+  <div class="stat" role="listitem"><span class="stat-number stat-text">{{ usage.provider }}</span><span class="stat-label">{{ "Connected" if usage.configured else "No key set: answers come from the knowledge base" }}</span></div>
+</div>
+<div class="table-wrap narrow">
+  <table class="table">
+    <caption class="visually-hidden">Assistant use in the last 7 days</caption>
+    <thead><tr><th scope="col">Day (UTC)</th><th scope="col">AI answers</th><th scope="col">Blocked attempts</th></tr></thead>
+    <tbody>
+      {% for d in usage.week | reverse %}
+        <tr><td class="nowrap">{{ d.day.strftime("%a, %b %d") }}</td><td>{{ d.messages }}</td><td>{{ d.blocked }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

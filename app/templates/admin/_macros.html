@@ -1,0 +1,28 @@
+{# Number formats for the admin pages. #}
+{% macro pct(value) -%}
+  {%- if value is number -%}{{ "%.1f%%" | format(value * 100) }}{%- else -%}–{%- endif -%}
+{%- endmacro %}
+
+{% macro metric(key, value) -%}
+  {%- if value is number -%}
+    {%- if key == "roc_auc" -%}{{ "%.3f" | format(value) }}{%- else -%}{{ "%.1f%%" | format(value * 100) }}{%- endif -%}
+  {%- else -%}–{%- endif -%}
+{%- endmacro %}
+
+{% macro user_status(user, now) -%}
+  {%- if not user.active -%}<span class="status status-rejected">Deactivated</span>
+  {%- elif user.locked_until and user.locked_until > now -%}<span class="status status-pending">Locked until {{ user.locked_until.strftime("%H:%M") }} UTC</span>
+  {%- else -%}<span class="status status-approved">Active</span>{%- endif -%}
+{%- endmacro %}
+
+{% macro pager(page, endpoint, args) -%}
+  {% if page.pages > 1 %}
+    <nav class="pager" aria-label="Pages">
+      {% if page.has_prev %}<a href="{{ url_for(endpoint, page=page.prev_num, **args) }}">← Newer</a>{% endif %}
+      <span class="muted small">Page {{ page.page }} of {{ page.pages }} · {{ page.total }} in total</span>
+      {% if page.has_next %}<a href="{{ url_for(endpoint, page=page.next_num, **args) }}">Older →</a>{% endif %}
+    </nav>
+  {% else %}
+    <p class="muted small pager">{{ page.total }} in total</p>
+  {% endif %}
+{%- endmacro %}

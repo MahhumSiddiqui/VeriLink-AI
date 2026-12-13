@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% from "admin/_macros.html" import user_status %}
+{% from "scanner/_macros.html" import badge %}
+{% block title %}{{ user.name }} · Admin{% endblock %}
+{% block content %}
+<h1>Admin</h1>
+{% include "admin/_nav.html" %}
+<p><a href="{{ url_for('admin.users') }}">← All users</a></p>
+<h2 class="section-title">{{ user.name }}</h2>
+
+<div class="dashboard-grid">
+  <section class="card" aria-labelledby="account-heading">
+    <h3 id="account-heading">Account</h3>
+    <dl class="details">
+      <dt>Email</dt><dd>{{ user.email }}</dd>
+      <dt>Role</dt><dd>{{ "Admin" if user.is_admin else "User" }}</dd>
+      <dt>Status</dt><dd>{{ user_status(user, now) }}</dd>
+      <dt>Email verified</dt><dd>{{ "Yes" if user.is_verified else "No" }}</dd>
+      <dt>2FA</dt><dd>{{ "On" if user.totp_enabled else "Off" }}</dd>
+      <dt>Joined</dt><dd>{{ user.created_at.strftime("%b %d, %Y") }}</dd>
+      <dt>Last sign-in</dt><dd>{{ user.last_login_at.strftime("%b %d, %Y %H:%M UTC") if user.last_login_at else "Never" }}</dd>
+      <dt>Failed sign-ins</dt><dd>{{ user.failed_logins }}</dd>
+      <dt>Scans</dt><dd>{{ scan_total }}</dd>
+      <dt>Assistant (7 days)</dt><dd>{{ assistant }} AI answers</dd>
+    </dl>
+  </section>
+
+  <section class="card" aria-labelledby="actions-heading">
+    <h3 id="actions-heading">Actions</h3>
+    {% if user.is_admin %}
+      <p class="muted">Admin accounts can only be changed on the server. This stops a stolen admin session from locking the other admins out.</p>
+    {% else %}
+      <div class="action-list">
+        {% if user.active %}
+          <form method="post" action="{{ url_for('admin.deactivate_user', public_id=user.public_id) }}">
+            {{ action_form.csrf_token }}
+            <button type="submit" class="button button-danger">Deactivate account</button>
+            <p class="help">They are signed out on every device and cannot sign in until you activate them again.</p>
+          </form>
+        {% else %}
+          <form method="post" action="{{ url_for('admin.activate_user', public_id=user.public_id) }}">
+            {{ action_form.csrf_token }}
+            <button type="submit" class="button">Activate account</button>
+          </form>
+        {% endif %}
+        {% if (user.locked_until and user.locked_until > now) or user.failed_logins %}
+          <form method="post" action="{{ url_for('admin.unlock_user', public_id=user.public_id) }}">
+            {{ action_form.csrf_token }}
+            <button type="submit" class="button button-secondary">Unlock and reset failed sign-ins</button>
+          </form>
+        {% endif %}
+      </div>
+    {% endif %}
+  </section>
+</div>
+
+<section class="spaced" aria-labelledby="scans-heading">
+  <h3 id="scans-heading">Latest scans</h3>
+  {% if scans %}
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th scope="col">Checked</th><th scope="col">Link</th><th scope="col">Result</th><th scope="col">Risk</th></tr></thead>
+        <tbody>
+          {% for item in scans %}
+            <tr><td class="nowrap">{{ item.created_at.strftime("%b %d, %Y %H:%M") }}</td><td><code>{{ item.url }}</code></td>
+              <td>{{ badge(item.verdict) }}</td><td>{{ item.risk_score }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="muted">No saved scans.</p>
+  {% endif %}
+</section>
+
+<section class="spaced" aria-labelledby="reports-heading">
+  <h3 id="reports-heading">Reports</h3>
+  {% if reports %}
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th scope="col">Reported</th><th scope="col">Link</th><th scope="col">Suggested</th><th scope="col">Status</th></tr></thead>
+        <tbody>
+          {% for report, scan in reports %}
+            <tr><td class="nowrap">{{ report.created_at.strftime("%b %d, %Y") }}</td><td><code>{{ scan.url }}</code></td>
+              <td>{{ badge(report.suggested_label) }}</td><td><span class="status status-{{ report.status }}">{{ report.status | title }}</span></td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="muted">No reports.</p>
+  {% endif %}
+</section>
+
+<section class="spaced" aria-labelledby="events-heading">
+  <h3 id="events-heading">Security events</h3>
+  {% if events %}
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th scope="col">Time (UTC)</th><th scope="col">Event</th><th scope="col">IP address</th><th scope="col">Details</th></tr></thead>
+        <tbody>
+          {% for event in events %}
+            <tr><td class="nowrap">{{ event.created_at.strftime("%b %d, %Y %H:%M") }}</td><td><code>{{ event.action }}</code></td>
+              <td>{{ event.ip_address or "–" }}</td><td class="break small">{{ details(event.details) }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p><a href="{{ url_for('admin.audit', user=user.email) }}">See all events for this account</a></p>
+  {% else %}
+    <p class="muted">No security events.</p>
+  {% endif %}
+</section>
+{% endblock %}

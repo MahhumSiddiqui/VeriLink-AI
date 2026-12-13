@@ -1,0 +1,8 @@
+{# Admin section tabs. "active" is set by each admin page. #}
+<nav class="tabs admin-tabs" aria-label="Admin sections">
+  {% for endpoint, key, label in [("admin.dashboard", "dashboard", "Dashboard"), ("admin.users", "users", "Users"),
+                                  ("admin.scans", "scans", "Scans & reports"), ("admin.lists", "lists", "Allow/block lists"),
+                                  ("admin.audit", "audit", "Audit log")] %}
+    <a href="{{ url_for(endpoint) }}" {% if active == key %}aria-current="page"{% endif %}>{{ label }}</a>
+  {% endfor %}
+</nav>
