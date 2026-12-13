@@ -20,6 +20,9 @@ from app.models import User
 
 def make_app(tmp_path, **overrides):
     config = testing_config("sqlite:///" + (tmp_path / "test.db").as_posix())  # forward slashes work on Windows too
+    # Tests never use the real trained model in ml/models (results would depend on whose laptop runs them).
+    # Scanner tests pass MODEL_DIR to a small model they train themselves.
+    config["MODEL_DIR"] = str(tmp_path / "no-model")
     config.update(overrides)
     app = create_app(config)
 

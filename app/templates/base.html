@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
   {% if current_user.is_authenticated %}<meta name="csrf-token" content="{{ csrf_token() }}">{% endif %}
   <script src="{{ url_for('static', filename='js/theme.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/assistant.js') }}" defer></script>
   {% block scripts %}{% endblock %}
 </head>
 <body>
@@ -61,6 +62,31 @@
     {% endwith %}
     {% block content %}{% endblock %}
   </main>
+
+  <button type="button" class="assistant-toggle" data-assistant-open aria-controls="assistant-panel" aria-expanded="false">
+    <span aria-hidden="true">💬</span> Ask the assistant
+  </button>
+  <aside id="assistant-panel" class="assistant-panel" aria-labelledby="assistant-title" hidden>
+    <div class="assistant-head">
+      <h2 id="assistant-title">Safety assistant</h2>
+      <button type="button" class="assistant-close" data-assistant-close aria-label="Close the assistant">✕</button>
+    </div>
+    {% if current_user.is_authenticated %}
+      <div id="assistant-log" class="assistant-log" role="log" aria-live="polite">
+        <p class="assistant-msg assistant-bot">Hi! Ask me about a link, a message you received, or how to stay safe online.</p>
+      </div>
+      <form id="assistant-form" class="assistant-form">
+        <label for="assistant-input" class="visually-hidden">Your question</label>
+        <textarea id="assistant-input" rows="2" maxlength="1000" placeholder="For example: Is this SMS from my bank real?"></textarea>
+        <button type="submit" class="button">Send</button>
+      </form>
+      <p class="assistant-note small muted">Answers come from an AI and can be wrong. Never share passwords or codes.
+        <span id="assistant-remaining"></span></p>
+    {% else %}
+      <p>The assistant explains scan results and answers online-safety questions.</p>
+      <p><a class="button" href="{{ url_for('auth.sign_in') }}">Sign in to use it</a></p>
+    {% endif %}
+  </aside>
 
   <footer class="site-footer">
     <div class="container">VeriLink AI · Verify before you click · &copy; 2026</div>

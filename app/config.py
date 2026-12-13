@@ -16,6 +16,7 @@ from __future__ import annotations
 import base64
 import binascii
 import os
+import re
 import secrets
 from datetime import timedelta
 from pathlib import Path
@@ -91,6 +92,14 @@ def build_config(values: dict[str, str]) -> dict:
         raise ConfigError("APP_BASE_URL must look like https://example.com")
     if production and parts.scheme != "https":
         raise ConfigError("APP_BASE_URL must use https:// in production")
+    provider = (values.get("AI_PROVIDER") or "cloudflare").strip().lower()
+    if provider not in ("cloudflare", "groq"):
+        raise ConfigError("AI_PROVIDER must be cloudflare or groq (GitHub Models was retired on July 30, 2026)")
+    ai_key = values.get("AI_API_KEY", "").strip() or (values.get("GROQ_API_KEY", "").strip() if provider == "groq" else "")
+    # The account ID becomes part of the web address, so only the exact Cloudflare format is accepted.
+    account_id = values.get("AI_ACCOUNT_ID", "").strip().lower()
+    if account_id and not re.fullmatch(r"[0-9a-f]{32}", account_id):
+        raise ConfigError("AI_ACCOUNT_ID must be the 32-character Cloudflare Account ID")
     return {
         "APP_ENV": env,
         # --- secrets (never logged, never shown) ---
@@ -136,8 +145,16 @@ def build_config(values: dict[str, str]) -> dict:
         # --- AI model: the trained file and its model card (fingerprint, cut-offs) ---
         "MODEL_DIR": values.get("MODEL_DIR") or str(PROJECT_ROOT / "ml" / "models"),
         # --- optional settings used in later steps ---
-        "GROQ_API_KEY": values.get("GROQ_API_KEY", ""),
-        "GROQ_MODEL": values.get("GROQ_MODEL", "openai/gpt-oss-120b"),
+        # --- AI assistant: Cloudflare Workers AI (default) or Groq. Without a key, the assistant
+        #     answers from VeriLink AI's own knowledge base (FR-27). ---
+        "AI_PROVIDER": provider,
+        "AI_API_KEY": ai_key,
+        "AI_ACCOUNT_ID": account_id,                       # Cloudflare only
+        "AI_MODEL": values.get("AI_MODEL", "").strip(),  # empty = the provider's default model
+        "ASSISTANT_DAILY_LIMIT": int(values.get("ASSISTANT_DAILY_LIMIT") or 20),           # per user (FR-26)
+        # Site-wide daily budget, kept below the provider's free limit
+        # (Cloudflare: 10,000 free neurons a day, about 80-100 messages; Groq: 1,000 requests a day).
+        "ASSISTANT_SITE_DAILY_LIMIT": int(values.get("ASSISTANT_SITE_DAILY_LIMIT") or (80 if provider == "cloudflare" else 800)),
         "MAIL_SERVER": values.get("MAIL_SERVER", ""),
         "MAIL_PORT": int(values.get("MAIL_PORT", "587") or 587),
         "MAIL_USERNAME": values.get("MAIL_USERNAME", ""),

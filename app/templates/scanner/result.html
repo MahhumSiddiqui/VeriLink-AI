@@ -39,7 +39,10 @@
 
   <div class="button-row">
     <a class="button" href="{{ url_for('scanner.dashboard') if current_user.is_authenticated else url_for('main.index') }}">Check another link</a>
-    {% if saved %}<a class="button button-secondary" href="{{ url_for('scanner.history') }}">Back to history</a>{% endif %}
+    {% if saved %}
+      <button type="button" class="button button-secondary" data-assistant-explain="{{ saved.public_id }}">Explain this result</button>
+      <a class="button button-secondary" href="{{ url_for('scanner.history') }}">Back to history</a>
+    {% endif %}
   </div>
 
   {% if saved %}
