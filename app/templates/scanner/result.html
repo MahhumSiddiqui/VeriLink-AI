@@ -29,7 +29,15 @@
   <div class="result-grid">
     <section class="card" aria-labelledby="why-heading">
       <h2 id="why-heading">Why</h2>
-      <ul class="reasons">{% for reason in reasons %}<li>{{ reason }}</li>{% endfor %}</ul>
+      {% if reasons %}
+        <ul class="reasons">{% for reason in reasons %}<li>{{ reason }}</li>{% endfor %}</ul>
+      {% elif result.decided_by == "allowlist" %}
+        <p>An admin has marked this site as known to be safe.</p>
+      {% elif result.decided_by == "blocklist" %}
+        <p>An admin has marked this site as a known fake or phishing site.</p>
+      {% else %}
+        <p>No specific warning signs were found in the link. The score comes from the model's overall reading of its letters and structure.</p>
+      {% endif %}
     </section>
     <section class="card" aria-labelledby="advice-heading">
       <h2 id="advice-heading">What to do</h2>

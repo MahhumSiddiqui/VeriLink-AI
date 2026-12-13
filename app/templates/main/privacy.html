@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}Privacy & Terms{% endblock %}
+{% block content %}
+<article class="prose">
+  <h1>Privacy &amp; Terms</h1>
+  <p class="muted">Last updated: {{ updated }}</p>
+  <nav class="toc" aria-label="On this page">
+    <a href="#privacy">Privacy Policy</a>
+    <a href="#terms">Terms of Use</a>
+  </nav>
+
+  <section id="privacy" aria-labelledby="privacy-heading">
+    <h2 id="privacy-heading">Privacy Policy</h2>
+    <p>VeriLink AI is a free website that checks links for phishing and fake websites. It was built as a
+      student project for an Artificial Intelligence Lab course. We collect as little as possible, and we never sell
+      or share your data for advertising.</p>
+
+    <h3>What we store</h3>
+    <ul>
+      <li><strong>If you only check links as a guest:</strong> nothing about the link is saved.</li>
+      <li><strong>Your account:</strong> your name, your email address and the settings you choose (such as the theme).
+        Your password is stored only as a one-way Argon2id hash, so nobody, not even our admins, can read it.
+        If you turn on two-factor authentication, its secret is encrypted and your recovery codes are stored as hashes.</li>
+      <li><strong>Your scans:</strong> when you are signed in, the links you check, their result, risk score and time are
+        saved in your History until you delete them or your account.</li>
+      <li><strong>Your reports:</strong> when you report a wrong result, we keep the scan, the result you suggested and
+        your comment, so an admin can review it.</li>
+      <li><strong>The assistant:</strong> chat messages are <em>not</em> stored. We only count how many messages you send
+        each day, to apply the daily limit.</li>
+      <li><strong>Security log:</strong> sign-ins, failed sign-ins, lockouts, password and 2FA changes and admin actions,
+        with the IP address and time. This protects your account and helps us investigate attacks.
+        Passwords, codes and tokens are never written to it. Entries are deleted after 90 days.</li>
+    </ul>
+
+    <h3>Services that help run VeriLink AI</h3>
+    <ul>
+      <li><strong>Cloudflare Workers AI</strong> writes the assistant's answers. Before a message is sent, email addresses
+        and long numbers are removed, and your name, email and account are never included.
+        Cloudflare does not keep the messages and does not use them to train AI models.</li>
+      <li><strong>Brevo</strong> sends our emails: account confirmation, password reset and security alerts.
+        It receives your email address and the message.</li>
+      <li><strong>Have I Been Pwned</strong> checks whether a new password has appeared in a data breach. Only the first
+        5 characters of a scrambled (SHA-1) version of the password are sent, never the password itself.</li>
+      <li><strong>Microsoft Azure</strong> hosts the server and its database.</li>
+    </ul>
+    <p>VeriLink AI never opens or downloads the links you check: it only reads their text.</p>
+
+    <h3>Cookies</h3>
+    <p>We use two cookies, and no tracking, analytics or advertising cookies:</p>
+    <ul>
+      <li>a <strong>session cookie</strong> that keeps you signed in and protects forms (it is HttpOnly, Secure and SameSite, and ends when you sign out);</li>
+      <li>a <strong>theme cookie</strong> that remembers whether you chose Dark, Light or Eye care.</li>
+    </ul>
+
+    <h3>How we protect your data</h3>
+    <p>All traffic uses HTTPS. Accounts are protected by strong password rules, optional two-factor authentication,
+      lockout after repeated failed sign-ins and automatic sign-out. Admin access requires two-factor authentication,
+      and every admin action is recorded.</p>
+
+    <h3>Your choices</h3>
+    <ul>
+      <li>Download your scan history as a CSV file, or delete single scans, from <strong>History</strong>.</li>
+      <li>Sign out of every device, change your password or turn 2FA on or off in <strong>Settings</strong>.</li>
+      <li>Delete your account in <strong>Settings</strong>. This deletes your account, scans, reports and assistant counts
+        at once. Security log entries stay for up to 90 days, no longer linked to your account.</li>
+    </ul>
+
+    <h3>Contact</h3>
+    <p>Questions can be asked on the project's <a href="https://github.com/MahhumSiddiqui/VeriLink-AI" rel="noopener noreferrer">GitHub page</a>.
+      Please report security problems privately, as explained in our
+      <a href="https://github.com/MahhumSiddiqui/VeriLink-AI/security/policy" rel="noopener noreferrer">security policy</a>.</p>
+  </section>
+
+  <section id="terms" aria-labelledby="terms-heading">
+    <h2 id="terms-heading">Terms of Use</h2>
+    <p>By using VeriLink AI you agree to these terms. They are written in plain language on purpose.</p>
+
+    <h3>1. A strong hint, not a guarantee</h3>
+    <p>Results come from a machine-learning model and warning-sign rules. They are usually right, but no checker is
+      perfect: a "Safe" result does not prove a site is safe. The assistant's answers come from an AI and can be wrong.
+      Always stay careful, and never share passwords or one-time codes.</p>
+
+    <h3>2. Use it fairly</h3>
+    <ul>
+      <li>Do not use VeriLink AI to plan or hide attacks on other people.</li>
+      <li>Do not try to get around the limits, for example with scripts that check links in bulk.</li>
+      <li>Do not try to break into the site, other accounts or the assistant. If you find a security problem,
+        report it privately through the security policy instead.</li>
+      <li>Do not put other people's personal details into scans, reports or chat messages.</li>
+    </ul>
+
+    <h3>3. Your account</h3>
+    <p>Keep your password private and turn on two-factor authentication. You are responsible for what is done with your
+      account. Admins may deactivate accounts that break these terms or put the service at risk.</p>
+
+    <h3>4. Reports</h3>
+    <p>Reports are reviewed by an admin. Approved reports may be used to improve the model: only the link and the
+      corrected result are used, never your name or email.</p>
+
+    <h3>5. No warranty</h3>
+    <p>VeriLink AI is a free student project, provided as it is. It may be unavailable or change at any time, and we are
+      not responsible for decisions made because of a result.</p>
+
+    <h3>6. Changes</h3>
+    <p>If these terms or the privacy policy change, the date at the top of this page changes too.</p>
+  </section>
+</article>
+{% endblock %}
