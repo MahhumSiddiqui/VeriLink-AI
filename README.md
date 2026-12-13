@@ -12,7 +12,7 @@
 - Uses a machine learning classifier trained on 235,795 real and phishing URLs
 - Includes an AI assistant that explains results and gives safety guidance
 - Protects accounts with Argon2id password hashing and two-factor authentication
-- Offers scan history, reports, an admin panel and three themes (Dark, Light, Eye care)
+- Offers scan history, reports, an AI safety assistant, an admin panel, a Privacy & Terms page and three themes (Dark, Light, Eye care), and works on screens from 320 px wide
 
 ## Security by design
 

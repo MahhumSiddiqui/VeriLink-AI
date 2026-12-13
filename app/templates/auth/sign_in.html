@@ -32,6 +32,8 @@
         {{ signup_form.website(tabindex="-1", autocomplete="off") }}
       </div>
       {{ signup_form.submit(class_="button button-wide") }}
+      <p class="help">By creating an account you agree to the <a href="{{ url_for('main.privacy', _anchor='terms') }}">Terms of Use</a>
+        and the <a href="{{ url_for('main.privacy') }}">Privacy Policy</a>.</p>
     </form>
     <p class="muted small">We will email you a link to confirm your address. Your password is stored only as a one-way Argon2id hash: nobody, not even our admin, can read it.</p>
   {% endif %}

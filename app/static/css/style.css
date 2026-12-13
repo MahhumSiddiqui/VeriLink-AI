@@ -1,7 +1,7 @@
 /*
  * VeriLink AI: base styles. Three themes share one set of styles through CSS variables
  * (colours from the project specification, every text colour meets WCAG AA contrast).
- * The full interface is styled in Step 10.
+ * Layouts use CSS grid with min() so every page also fits a 320 px wide screen (NFR-04).
  */
 
 /* ---------- Dark (default): navy + teal ---------- */
@@ -31,7 +31,7 @@
   --muted: #475569;
   --accent: #0F2A4A;
   --accent-text: #FFFFFF;
-  --icon: #0D9488;
+  --icon: #0F766E;
   --link: #0F766E;
   --safe: #15803D;
   --suspicious: #B45309;
@@ -49,7 +49,7 @@
     --muted: #475569;
     --accent: #0F2A4A;
     --accent-text: #FFFFFF;
-    --icon: #0D9488;
+    --icon: #0F766E;
     --link: #0F766E;
     --safe: #15803D;
     --suspicious: #B45309;
@@ -98,7 +98,7 @@ a { color: var(--link); }
 
 .container { width: min(1100px, 100% - 2.5rem); margin-inline: auto; }
 
-main { flex: 1; padding-block: 3rem; }
+main { flex: 1; padding-block: 3rem 6rem; } /* bottom space: the assistant button never covers content */
 
 .skip-link {
   position: absolute;
@@ -166,7 +166,7 @@ h1 { font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.15; margin: 0.5rem 0 1r
 }
 .status-pill .dot { width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--safe); }
 
-.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.25rem; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 1.25rem; }
 .card { background: var(--card); border: 1px solid var(--border); border-radius: 1rem; padding: 1.5rem; }
 .card h2 { font-size: 1.15rem; margin: 0 0 0.5rem; }
 .card p { color: var(--muted); margin: 0; }
@@ -189,6 +189,7 @@ h1 { font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.15; margin: 0.5rem 0 1r
 .site-nav { display: inline-flex; align-items: center; gap: 1rem; margin-left: auto; }
 .site-nav a { color: var(--text); text-decoration: none; font-weight: 500; }
 .site-nav a:hover { color: var(--link); }
+.site-nav a[aria-current="page"] { color: var(--link); text-decoration: underline; text-underline-offset: 0.35em; text-decoration-thickness: 2px; }
 .inline-form { display: inline; margin: 0; }
 .link-button {
   background: none; border: 0; padding: 0; font: inherit; font-weight: 500;
@@ -271,7 +272,7 @@ button.button, input.button { border: 0; cursor: pointer; font: inherit; font-we
 .codes code { font-size: 1.1rem; letter-spacing: 0.05em; }
 
 /* ---------- Settings ---------- */
-.settings-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.25rem; align-items: start; }
+.settings-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 1.25rem; align-items: start; }
 .settings-grid .card h2 { margin-bottom: 0.75rem; }
 .settings-grid .card p { margin: 0 0 1rem; }
 .card-danger { border-color: var(--fake); }
@@ -292,6 +293,7 @@ button.button, input.button { border: 0; cursor: pointer; font: inherit; font-we
   background: var(--bg); border: 1px solid var(--border); border-radius: 0.55rem;
 }
 code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+::placeholder { color: var(--muted); opacity: 1; } /* readable hint text in every theme */
 
 /* ---------- Scan form ---------- */
 .hero-scan { max-width: 680px; margin: 1.75rem auto 1rem; text-align: left; }
@@ -335,7 +337,7 @@ code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
   border: 1px solid var(--border); border-left: 6px solid var(--suspicious); background: var(--card);
 }
 .warning-fake { border-left-color: var(--fake); }
-.result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; }
+.result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 1.25rem; }
 .result-grid ul { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.45rem; }
 .result-grid .card h2 { margin-bottom: 0.75rem; }
 .result-tools { display: grid; gap: 0.75rem; margin-top: 1.5rem; }
@@ -350,7 +352,7 @@ code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
 .stat-safe { border-top: 4px solid var(--safe); }
 .stat-suspicious { border-top: 4px solid var(--suspicious); }
 .stat-fake { border-top: 4px solid var(--fake); }
-.dashboard-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.25rem; align-items: start; }
+.dashboard-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 1.25rem; align-items: start; }
 .dashboard-grid .card h2 { margin-bottom: 0.75rem; }
 .bars { width: 100%; max-width: 420px; }
 .bar-label, .bar-value { font-size: 14px; fill: var(--text); }
@@ -367,7 +369,7 @@ code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
 .filters { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: end; margin: 1rem 0 1.25rem; }
 .filters .field { min-width: 180px; }
 .filters .field:first-child { flex: 1 1 260px; }
-.table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 0.75rem; background: var(--card); }
+.table-wrap { position: relative; overflow-x: auto; border: 1px solid var(--border); border-radius: 0.75rem; background: var(--card); } /* relative: hidden labels stay inside the scroll area */
 .table { width: 100%; border-collapse: collapse; }
 .table th, .table td { padding: 0.7rem 0.9rem; text-align: left; border-bottom: 1px solid var(--border); vertical-align: middle; }
 .table th { font-size: 0.85rem; color: var(--muted); font-weight: 600; }
@@ -448,7 +450,51 @@ code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
 .list-form > div:last-child { align-self: end; }
 
 /* ---------- Footer ---------- */
-.site-footer { border-top: 1px solid var(--border); color: var(--muted); font-size: 0.875rem; padding-block: 1.25rem; text-align: center; }
+.site-footer { border-top: 1px solid var(--border); color: var(--muted); font-size: 0.875rem; padding-block: 1.25rem; }
+.footer-row { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; align-items: center; justify-content: space-between; }
+.footer-row p { margin: 0; }
+.footer-nav { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; }
+.footer-nav a { color: var(--muted); }
+.footer-nav a:hover { color: var(--link); }
+
+/* ---------- Home sections ---------- */
+.home-section { margin-top: 3.5rem; }
+.home-section > h2 { font-size: 1.6rem; margin: 0 0 1.25rem; text-align: center; }
+.how-steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 1.25rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); }
+.how-steps li { background: var(--card); border: 1px solid var(--border); border-radius: 1rem; padding: 1.5rem; }
+.how-steps h3 { font-size: 1.1rem; margin: 0.8rem 0 0.35rem; }
+.how-steps p { margin: 0; color: var(--muted); }
+.step-number {
+  display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+  background: var(--accent); color: var(--accent-text); font-weight: 700;
+}
+.about { max-width: 760px; margin-inline: auto; }
+.about p { color: var(--muted); }
+
+/* ---------- Privacy & Terms ---------- */
+.prose { max-width: 760px; margin: 0 auto; }
+.prose h1 { margin-bottom: 0.25rem; }
+.prose h2 { font-size: 1.6rem; margin: 2.5rem 0 0.75rem; padding-top: 1.25rem; border-top: 1px solid var(--border); }
+.prose h3 { font-size: 1.1rem; margin: 1.6rem 0 0.4rem; }
+.prose ul { padding-left: 1.25rem; display: grid; gap: 0.5rem; }
+.prose section { scroll-margin-top: 1rem; }
+.toc { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1rem 0 0; }
+.toc a { padding: 0.35rem 0.9rem; border: 1px solid var(--border); border-radius: 999px; text-decoration: none; font-weight: 600; }
+
+/* ---------- Small screens (down to 320 px) ---------- */
+@media (max-width: 560px) {
+  main { padding-block: 2rem 6rem; }
+  .assistant-toggle { padding: 0.85rem; }
+  .assistant-toggle-text {   /* only the icon is shown, the name is still read out by screen readers */
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+  }
+  .site-nav { margin-left: 0; flex-wrap: wrap; gap: 0.5rem 1rem; }
+  .theme-switch button { padding: 0.3rem 0.55rem; }
+  .auth-card { padding: 1.5rem 1.25rem; }
+  .card { padding: 1.25rem; }
+  .footer-row { justify-content: center; text-align: center; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }

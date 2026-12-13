@@ -10,22 +10,60 @@
   </p>
   <div class="hero-scan">{{ scan_form(form) }}</div>
   {% if not current_user.is_authenticated %}
-    <p class="muted small">Guests can check 5 links an hour. <a href="{{ url_for('auth.sign_up') }}">Create a free account</a> for 60 and a saved history.</p>
+    <p class="muted small">Guests can check 5 links an hour. <a href="{{ url_for('auth.sign_up') }}">Create a free account</a> for 60, a saved history and the safety assistant.</p>
   {% endif %}
 </section>
 
-<section class="cards" aria-label="What VeriLink AI does">
-  <article class="card">
-    <h2>AI link check</h2>
-    <p>A machine-learning model trained on more than 240,000 real links gives each link a calibrated risk score from 0 to 100.</p>
-  </article>
-  <article class="card">
-    <h2>Clear reasons</h2>
-    <p>Every result lists the warning signs it found, such as a brand name on the wrong domain or an IP address instead of a name.</p>
-  </article>
-  <article class="card">
-    <h2>Secure by design</h2>
-    <p>Built with a secure development life cycle, STRIDE threat modelling and the OWASP Top 10, with automatic security checks on every change.</p>
-  </article>
+<section class="home-section" aria-labelledby="how-heading">
+  <h2 id="how-heading">How it works</h2>
+  <ol class="how-steps">
+    <li>
+      <span class="step-number" aria-hidden="true">1</span>
+      <h3>Paste the link</h3>
+      <p>From an SMS, an email or a social media message. VeriLink AI only reads the text of the link and never opens the site.</p>
+    </li>
+    <li>
+      <span class="step-number" aria-hidden="true">2</span>
+      <h3>AI and rules check it</h3>
+      <p>Known sites are matched first. Then a machine-learning model reads the link, and clear warning-sign rules add to the score.</p>
+    </li>
+    <li>
+      <span class="step-number" aria-hidden="true">3</span>
+      <h3>Get a clear answer</h3>
+      <p>Safe, Suspicious or Fake, a risk score from 0 to 100, the reasons, and what to do next.</p>
+    </li>
+  </ol>
+</section>
+
+<section class="home-section" aria-labelledby="features-heading">
+  <h2 id="features-heading">What you get</h2>
+  <div class="cards">
+    <article class="card">
+      <h3>AI link check</h3>
+      <p>A machine-learning model trained on more than 240,000 real links gives each link a calibrated risk score from 0 to 100.</p>
+    </article>
+    <article class="card">
+      <h3>Clear reasons</h3>
+      <p>Every result lists the warning signs it found, such as a brand name on the wrong domain or an IP address instead of a name.</p>
+    </article>
+    <article class="card">
+      <h3>Safety assistant</h3>
+      <p>Signed-in users can ask an AI assistant to explain a result or a suspicious message. It explains; it never decides.</p>
+    </article>
+    <article class="card">
+      <h3>History and reports</h3>
+      <p>Keep your checks, export them, and report a wrong result. An admin reviews every report before it can improve the model.</p>
+    </article>
+  </div>
+</section>
+
+<section class="home-section about" aria-labelledby="about-heading">
+  <h2 id="about-heading">About the project</h2>
+  <p>VeriLink AI is a student project for an Artificial Intelligence Lab course, built to show how AI and cyber security
+    work together. It follows a secure software development life cycle: requirements, STRIDE threat modelling,
+    the OWASP Top 10 and the OWASP Top 10 for LLM applications, and automatic tests and security scans on every change.</p>
+  <p>Passwords are stored only as Argon2id hashes, two-factor authentication is available to everyone, and the source code
+    is public on <a href="https://github.com/MahhumSiddiqui/VeriLink-AI" rel="noopener noreferrer">GitHub</a>.
+    Read how your data is handled in our <a href="{{ url_for('main.privacy') }}">Privacy Policy</a>.</p>
 </section>
 {% endblock %}
