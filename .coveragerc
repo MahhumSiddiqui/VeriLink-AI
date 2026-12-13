@@ -1,0 +1,19 @@
+# VeriLink AI: test coverage settings (NFR-05).
+# Run:  coverage run -m pytest   then   coverage report
+[run]
+branch = True
+source = app, ml, scripts
+omit =
+    # Offline training and data scripts: run by hand on the laptop, checked by the model report
+    # and by tests/test_quality.py (model card), not part of the running website.
+    ml/train.py
+    ml/data_prep.py
+    ml/check_data.py
+    ml/download_data.py
+    scripts/benchmark.py
+
+[report]
+show_missing = True
+skip_covered = True
+sort = Cover
+fail_under = 85

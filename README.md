@@ -27,6 +27,7 @@ VeriLink AI is built following the Secure Software Development Lifecycle (SSDLC)
 | [Requirements](docs/requirements.md) | 1. Requirements | 34 functional, 10 non-functional and 35 security requirements, 24 abuse cases |
 | [Design](docs/design.md) | 2. Design | Architecture, CI/CD, data flow diagrams, database design, STRIDE threat model (34 threats) |
 | [Model report](docs/model-report.md) | 3. Implementation (AI) | Dataset bias analysis, 3-model comparison, calibration, tuned cut-offs, cross-dataset tests |
+| [Test report](docs/test-report.md) | 4. Testing | 260 automated tests, 91% coverage, abuse cases and requirements traced to tests, speed and accessibility checks |
 
 ## AI model at a glance
 
@@ -57,7 +58,7 @@ flask run                             # open http://127.0.0.1:5000
 
 While email settings are empty on your computer, verification and reset emails are printed in the terminal instead of being sent.
 
-Every pull request runs the tests, the Bandit security linter and a pip-audit vulnerability check in GitHub Actions. CodeQL code scanning, Dependabot and secret scanning are also enabled.
+Every pull request runs the tests (with a coverage gate), the Bandit security linter and a pip-audit vulnerability check in GitHub Actions. CodeQL code scanning, Dependabot and secret scanning are also enabled.
 
 ## Dataset
 
