@@ -1,9 +1,10 @@
 # VeriLink AI: Continuous Integration (CI)
 #
 # Runs on every pull request and every push to main:
-#   1. pytest     - all automated tests must pass
-#   2. Bandit     - security linter for Python code (medium and high findings fail the build)
-#   3. pip-audit  - checks every pinned package against the public vulnerability database
+#   1. pytest     - all automated tests must pass (run under coverage)
+#   2. Coverage   - at least 85% of the code overall and 80% of the security-critical code is tested (NFR-05)
+#   3. Bandit     - security linter for Python code (medium and high findings fail the build)
+#   4. pip-audit  - checks every pinned package against the public vulnerability database
 #
 # Hardening of the pipeline itself (supply chain, OWASP A03 / SR-33):
 #   - The token GitHub gives this workflow can only READ the code (permissions: contents: read).
@@ -49,8 +50,13 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r requirements-dev.txt
 
-      - name: Run tests (pytest)
-        run: python -m pytest
+      - name: Run tests (pytest, measuring coverage)
+        run: python -m coverage run -m pytest
+
+      - name: Coverage gate (85% overall, 80% security-critical code)
+        run: |
+          python -m coverage report
+          python -m coverage report --fail-under=80 --include="app/security/*,app/auth/*,app/admin/*,app/assistant/guard.py,app/assistant/llm_client.py,app/scanner/model_store.py"
 
       - name: Security lint (Bandit)
         run: bandit -r app ml scripts -ll

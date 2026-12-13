@@ -518,3 +518,64 @@ def test_theme_is_saved_in_the_account(web):
     assert client.post("/auth/settings/theme", json={"theme": "eyecare"}, headers={"X-CSRFToken": token}).status_code == 200
     assert get_user(web).theme == "eyecare"
     assert 'data-theme="eyecare"' in client.get("/").get_data(as_text=True)
+
+
+# ------------------------------------------------------------------ Step 11: remaining 2FA and email flows
+def test_turning_off_2fa_needs_the_password_and_a_code(web):
+    client = web.test_client()
+    register(web, client)
+    sign_in(client)
+    secret, _ = enable_2fa(web, client)
+    token = csrf_token(client, "/auth/settings")
+    client.post("/auth/settings/two-factor/disable",
+                data={"csrf_token": token, "disable_password": PASSWORD, "disable_code": "000000"})
+    assert get_user(web).totp_enabled                                  # a wrong code changes nothing
+    client.post("/auth/settings/two-factor/disable",
+                data={"csrf_token": token, "disable_password": PASSWORD, "disable_code": next_window_code(secret)})
+    user = get_user(web)
+    assert not user.totp_enabled and user.totp_secret_enc is None
+    with web.app_context():
+        assert db.session.scalar(select(func.count(RecoveryCode.id))) == 0
+        assert db.session.scalar(select(func.count(AuditLog.id)).where(AuditLog.action == "2fa_disabled")) == 1
+    assert "Two-factor authentication was turned off" in outbox(web)[-1].get_content()   # the owner is warned
+
+
+def test_admins_cannot_turn_off_2fa(web):
+    client = web.test_client()
+    register(web, client)
+    with web.app_context():
+        user = db.session.scalar(select(User).where(User.email == EMAIL))
+        user.role = "admin"
+        db.session.commit()
+    sign_in(client)
+    secret, _ = enable_2fa(web, client)
+    client.post("/auth/settings/two-factor/disable", data={"csrf_token": csrf_token(client, "/auth/settings"),
+                "disable_password": PASSWORD, "disable_code": next_window_code(secret)})
+    assert get_user(web).totp_enabled
+
+
+def test_new_recovery_codes_replace_the_old_ones(web):
+    client = web.test_client()
+    register(web, client)
+    sign_in(client)
+    _, old_codes = enable_2fa(web, client)
+    page = client.post("/auth/settings/recovery-codes", data={"csrf_token": csrf_token(client, "/auth/settings"),
+                       "codes_password": PASSWORD}).get_data(as_text=True)
+    new_codes = re.findall(r"<li><code>([a-z2-9]{5}-[a-z2-9]{5})</code></li>", page)
+    assert len(new_codes) == 8 and not set(new_codes) & set(old_codes)
+    with web.app_context():
+        assert db.session.scalar(select(func.count(RecoveryCode.id))) == 8
+    assert "New recovery codes were created" in outbox(web)[-1].get_content()
+
+
+def test_resend_verification_gives_the_same_answer_for_every_email(web):
+    client = web.test_client()
+    sign_up(web, client)
+    sent_before = len(outbox(web))
+    answers = []
+    for email in (EMAIL, "nobody@example.com"):
+        page = client.post("/auth/resend-verification", data={"csrf_token": csrf_token(client, "/auth/resend-verification"),
+                                                              "email": email})
+        answers.append(page.get_data(as_text=True))
+    assert answers[0] == answers[1]                                      # no hint about which emails exist
+    assert len(outbox(web)) == sent_before + 1                          # but only the real account gets a link
